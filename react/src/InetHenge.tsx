@@ -58,12 +58,8 @@ export type PositionConstraint = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type DistanceOption = number | ((cola: any) => number);
 
-// what the component hands to Diagram: every prop but the ones the component itself consumes
-export type DiagramOptions = Omit<InetHengeProps, "data" | "meta" | "onRendered" | "className" | "style">;
-
-export type InetHengeProps = {
-  data: string | InetHengeDataType;
-  meta?: string[];
+// core: the options object new Diagram() takes
+export type DiagramOptions = {
   width?: number;
   height?: number;
   nodeWidth?: number;
@@ -79,10 +75,22 @@ export type InetHengeProps = {
   pop?: RegExp;
   tooltip?: string;
   href?: HrefFunction;
-  onRendered?: () => void;
+};
+
+// core: passed on its own, outside the options object
+type DiagramProps = {
+  data: string | InetHengeDataType; // new Diagram(_, urlOrData, _)
+  meta?: string[]; // diagram.init(...meta)
+  onRendered?: () => void; // diagram.on("rendered", ...)
+};
+
+// react only: never reaches the core
+type ReactProps = {
   className?: string;
   style?: CSSProperties;
 };
+
+export type InetHengeProps = DiagramOptions & DiagramProps & ReactProps;
 
 export function InetHenge({ data, meta, onRendered, className, style, ...options }: InetHengeProps) {
   const container = useRef<HTMLDivElement>(null);
