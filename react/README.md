@@ -41,6 +41,7 @@ Pass `width` and `height` to size the diagram yourself. The component does not f
 | ------------------------ | ---------------------------- | ---------------------------------------------------------- |
 | `data`                   | `string \| { nodes, links }` | URL to fetch, or the data itself                           |
 | `meta`                   | `string[]`                   | Metadata keys to render as labels                          |
+| `transform`              | `string`                     | Initial position and scale, such as `"scale(0.5)"`         |
 | `width` `height`         | `number`                     | Diagram size in px, measured from the container if omitted |
 | `nodeWidth` `nodeHeight` | `number`                     | Node size in px                                            |
 | `groupPadding`           | `number`                     | Padding around groups                                      |
@@ -56,7 +57,7 @@ Pass `width` and `height` to size the diagram yourself. The component does not f
 | `onRendered`             | `() => void`                 | Called once the diagram is drawn                           |
 | `className` `style`      |                              | Applied to the container                                   |
 
-Every prop but `onRendered`, `className` and `style` goes to the `Diagram` constructor.
+Every prop but `transform`, `onRendered`, `className` and `style` goes to the `Diagram` constructor.
 [The inet-henge README](https://github.com/codeout/inet-henge#usage) describes what each one does.
 
 Changing a prop rebuilds the diagram, which recalculates the layout. Keep `data` referentially stable. A new object on

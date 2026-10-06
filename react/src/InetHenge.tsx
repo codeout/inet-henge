@@ -81,6 +81,7 @@ export type DiagramOptions = {
 type DiagramProps = {
   data: string | InetHengeDataType; // new Diagram(_, urlOrData, _)
   meta?: string[]; // diagram.init(...meta)
+  transform?: string; // diagram.attr("transform", "translate(100, 100) scale(0.5)")
   onRendered?: () => void; // diagram.on("rendered", ...)
 };
 
@@ -92,7 +93,7 @@ type ReactProps = {
 
 export type InetHengeProps = DiagramOptions & DiagramProps & ReactProps;
 
-export function InetHenge({ data, meta, onRendered, className, style, ...options }: InetHengeProps) {
+export function InetHenge({ data, meta, transform, onRendered, className, style, ...options }: InetHengeProps) {
   const container = useRef<HTMLDivElement>(null);
 
   // The id has to survive hydration. Diagram looks the container up by selector, and a selector that matches nothing
@@ -106,7 +107,7 @@ export function InetHenge({ data, meta, onRendered, className, style, ...options
   const id = `inet-henge-${useId().replace(/[^\w-]/g, "")}`;
 
   // a changed option has to rebuild it
-  const optionsKey = JSON.stringify({ meta, onRendered, ...options }, (_, value) =>
+  const optionsKey = JSON.stringify({ meta, transform, onRendered, ...options }, (_, value) =>
     typeof value === "function" || value instanceof RegExp ? String(value) : value,
   );
 
@@ -122,11 +123,15 @@ export function InetHenge({ data, meta, onRendered, className, style, ...options
     }
     diagram.init(...(meta ?? []));
 
+    if (transform) {
+      diagram.attr("transform", transform);
+    }
+
     return () => {
       diagram.destroy();
     };
-    // optionsKey covers options, meta and onRendered. The rule cannot see that. data stays a reference. Serializing
-    // every node and link on every render costs too much.
+    // optionsKey covers options. react-hooks/exhaustive-deps cannot see that. data stays a reference.
+    // Serializing every node and link on every render costs too much.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, id, optionsKey]);
 
