@@ -93,7 +93,7 @@ export default defineConfig(
 
   prettierRecommended,
 
-  unicorn.configs["flat/recommended"],
+  unicorn.configs.recommended,
   {
     rules: {
       "unicorn/filename-case": "off",
