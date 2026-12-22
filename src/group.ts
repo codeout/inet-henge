@@ -41,7 +41,7 @@ export class GroupBase {
     const groups: Record<string, Group> = {};
     const register = (name: string, node: Node, parent?: string) => {
       const key = `${parent}:${name}`;
-      groups[key] = groups[key] || new Group(name, options);
+      groups[key] ||= new Group(name, options);
       // hacky but required due to WebCola implementation
       groups[key].push(node);
     };
@@ -174,7 +174,7 @@ const Pluggable = (Base: typeof EventableGroup) => {
     }
 
     static registerConstructor(func: Constructor) {
-      Group.pluginConstructors.push(func);
+      this.pluginConstructors.push(func);
     }
   }
 

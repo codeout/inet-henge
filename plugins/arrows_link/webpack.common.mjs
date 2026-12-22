@@ -1,22 +1,22 @@
-module.exports = {
+export default {
   entry: "./plugins/arrows_link/src/plugin",
   output: {
-    path: __dirname,
+    path: import.meta.dirname,
     libraryTarget: "umd",
   },
   resolve: {
-    extensions: [".ts", ".js"]
+    extensions: [".ts", ".js"],
   },
   module: {
     rules: [
       {
         test: /\.ts$/,
-        use: ["ts-loader"]
-      }
-    ]
+        use: ["ts-loader"],
+      },
+    ],
   },
   externals: {
-    d3: "d3"
+    d3: "d3",
   },
-  devtool: "source-map"
+  devtool: "source-map",
 };

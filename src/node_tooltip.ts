@@ -31,7 +31,7 @@ export class NodeTooltip extends Tooltip {
     const path = (d3.select(container).append("path") as d3.Selection<NodeTooltip>).attr("fill", "#f8f1e9");
     const text = d3.select(container).append("text") as d3.Selection<NodeTooltip>;
 
-    NodeTooltip.appendNameValue(text, "node", (d) => d.node.name);
+    this.appendNameValue(text, "node", (d) => d.node.name);
 
     text.each(function (this: SVGTextElement, d: NodeTooltip) {
       for (const [i, m] of d.node.metaList.entries()) {

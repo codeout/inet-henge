@@ -2,7 +2,7 @@
 
 // Keep the upstream code as is. cola comes from the <script> tag, like the rest of the UMD build.
 /* global cola */
-/* eslint-disable no-redeclare, @typescript-eslint/no-this-alias, unicorn/no-array-for-each, unicorn/no-this-assignment, unicorn/no-typeof-undefined */
+/* eslint-disable no-redeclare, @typescript-eslint/no-this-alias, unicorn/no-for-each, unicorn/no-this-assignment, unicorn/no-this-outside-of-class, unicorn/no-typeof-undefined */
 
 function unionCount(a, b) {
   var u = {};
@@ -41,10 +41,7 @@ function computeLinkLengths(links, w, f, la) {
   });
 }
 
-function jaccardLinkLengths(links, la, w) {
-  if (w === void 0) {
-    w = 1;
-  }
+function jaccardLinkLengths(links, la, w = 1) {
   computeLinkLengths(
     links,
     w,

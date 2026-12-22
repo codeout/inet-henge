@@ -110,7 +110,7 @@ class DiagramBase {
       this.renderTimer = setTimeout(() => {
         // run asynchronously
         this.render(this.options.urlOrData as InetHengeDataType);
-      });
+      }, 0);
     } else {
       // Keep the handle. destroy() has to abort a response that has not arrived yet.
       this.dataRequest = d3.json(this.url(), (error, data) => {
@@ -355,9 +355,7 @@ class DiagramBase {
     this.cola.on("tick", this.tickCallback);
   }
 
-  private ticksForward(count?: number) {
-    count = count || this.options.maxTicks;
-
+  private ticksForward(count = this.options.maxTicks) {
     for (let i = 0; i < count; i++) this.cola.tick();
   }
 

@@ -1,6 +1,6 @@
-export type MetaDataType = { class: string; value: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+export type MetadataType = { class: string; value: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-export class MetaData {
+export class Metadata {
   constructor(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private data: Record<string, any>,
@@ -18,7 +18,7 @@ export class MetaData {
   }
 
   private sliceWithExtraKey(keys: string[]) {
-    const data: MetaDataType[] = [];
+    const data: MetadataType[] = [];
     const extraKey = this.extraKey as string;
 
     for (const k of keys) {
@@ -29,7 +29,7 @@ export class MetaData {
   }
 
   private sliceWithoutExtraKey(keys: string[]) {
-    const data: MetaDataType[] = [];
+    const data: MetadataType[] = [];
 
     for (const k of keys) {
       if (this.data[k]) data.push({ class: k, value: this.data[k] });

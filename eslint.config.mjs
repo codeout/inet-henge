@@ -21,6 +21,9 @@ const { version: reactVersion } = require("react/package.json");
 
 export default defineConfig(
   includeIgnoreFile(gitignorePath, "Imported .gitignore patterns"),
+  {
+    ignores: ["inet-henge.*", "vendor/", "plugins/*/plugin*.js"],
+  },
 
   {
     languageOptions: {
@@ -51,8 +54,9 @@ export default defineConfig(
   react.configs.flat.recommended,
   react.configs.flat["jsx-runtime"],
   {
-    // eslint-config-next sets settings.react.version to "detect", and eslint-plugin-react 7.37.5 resolves that through
-    // the context.getFilename() that ESLint 10 removed, so pin the installed version to skip the detection path
+    // Without settings.react.version, eslint-plugin-react warns and checks rules against the latest React version.
+    // "detect" makes eslint-plugin-react 7.37.5 call context.getFilename(), which ESLint 10 removed. Set the installed
+    // React version here instead.
     settings: {
       react: {
         version: reactVersion,
@@ -93,14 +97,19 @@ export default defineConfig(
 
   prettierRecommended,
 
-  unicorn.configs["flat/recommended"],
+  unicorn.configs.recommended,
   {
     rules: {
+      "unicorn/consistent-boolean-name": "off",
+      "unicorn/consistent-class-member-order": "off",
       "unicorn/filename-case": "off",
+      "unicorn/name-replacements": "off",
       "unicorn/number-literal-case": "off", // conflicts with prettier
       "unicorn/no-array-reduce": "off",
       "unicorn/no-array-sort": "off", // toSorted() needs es2023, tsconfig targets es2017
+      "unicorn/no-asterisk-prefix-in-documentation-comments": "off",
       "unicorn/no-await-expression-member": "off",
+      "unicorn/no-computed-property-existence-check": "off",
       "unicorn/no-nested-ternary": "off",
       "unicorn/no-null": "off",
       "unicorn/prefer-at": "off", // at() needs es2022, tsconfig targets es2017
@@ -108,7 +117,6 @@ export default defineConfig(
       "unicorn/prefer-node-protocol": "off",
       "unicorn/prefer-string-replace-all": "off", // replaceAll() needs es2021, above both tsconfig targets
       "unicorn/prefer-switch": "off",
-      "unicorn/prevent-abbreviations": "off",
     },
   },
 

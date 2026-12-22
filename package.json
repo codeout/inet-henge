@@ -38,44 +38,50 @@
     "vendor/cola.min.js"
   ],
   "scripts": {
-    "lint": "npx eslint $INIT_CWD/src",
+    "lint": "npx eslint $INIT_CWD",
     "build": "cd $INIT_CWD && npm run clean && npm run dev && npm run prod",
     "type-check": "npx tsc --project $INIT_CWD/tsconfig.json --noEmit",
     "check": "npm run lint && npm run type-check",
-    "dev": "npx webpack --config $INIT_CWD/webpack.dev.js",
-    "prod": "npx webpack --config $INIT_CWD/webpack.prod.js",
+    "dev": "npx webpack --config $INIT_CWD/webpack.dev.mjs",
+    "prod": "npx webpack --config $INIT_CWD/webpack.prod.mjs",
     "clean": "rm -rf $INIT_CWD/{inet-henge*.js*, plugin*.js*, dist}",
-    "watch": "npx webpack --config $INIT_CWD/webpack.dev.js --watch",
+    "watch": "npx webpack --config $INIT_CWD/webpack.dev.mjs --watch",
     "format": "npx prettier --ignore-unknown --ignore-path .gitignore --write",
     "build-all": "npm run build && for i in react plugins/*; do cd $i; echo 🔵 $i; npm run build; cd -; done",
     "type-check-all": "npm run type-check && for i in react plugins/*; do cd $i; echo 🔵 $i; npm run type-check; cd -; done",
-    "lint-all": "npm run lint && for i in react plugins/*; do cd $i; echo 🔵 $i; npm run lint; cd -; done",
-    "check-all": "npm run lint-all && npm run type-check-all",
+    "check-all": "npm run lint && npm run type-check-all",
     "format-all": "npx prettier --ignore-unknown --ignore-path .gitignore --write **/*.ts"
   },
   "devDependencies": {
-    "@eslint/config-helpers": "^0.7.0",
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@types/crypto-js": "^4.2.2",
     "@types/d3": "~3",
-    "@types/node": "^22.19.17",
+    "@types/node": "^26.6.12",
     "crypto-js": "^4.2.0",
     "d3": "~3",
-    "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-prettier": "^5.5.5",
+    "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-simple-import-sort": "^14.0.0",
-    "eslint-plugin-unicorn": "^64.0.0",
-    "prettier": "^3.9.6",
+    "eslint-plugin-unicorn": "^81.0.2",
+    "prettier": "^3.10.2",
     "ts-loader": "^9.6.2",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.70.0",
+    "typescript-eslint": "^8.75.0",
     "webcola": "^3.4.0",
-    "webpack": "^5.110.3",
-    "webpack-cli": "^7.2.3",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^7.3.3",
     "webpack-merge": "^6.0.1"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    }
   }
 }

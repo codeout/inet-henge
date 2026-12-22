@@ -6,6 +6,7 @@
 // require("d3"). Always overwrite the global. Both must see the same instance.
 import d3 from "d3";
 
-(globalThis as Record<string, unknown>).d3 = d3;
+const globalForD3 = globalThis as Record<string, unknown>;
+globalForD3.d3 = d3;
 
 export const polyfilled = true;

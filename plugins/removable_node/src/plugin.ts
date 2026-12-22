@@ -56,7 +56,7 @@ export const RemovableNodePlugin: PluginClass = class RemovableNodePlugin {
       });
     } as NodeConstructor);
 
-    RemovableNodePlugin.configureRemovableNodes();
+    this.configureRemovableNodes();
 
     // copy methods
     const nodeProto = nodeClass.prototype as unknown as RemovableNode;
@@ -71,12 +71,12 @@ export const RemovableNodePlugin: PluginClass = class RemovableNodePlugin {
   private static configureRemovableNodes() {
     d3.select("body").on("keydown", () => {
       switch ((d3.event as KeyboardEvent).key) {
-        case RemovableNodePlugin.showKey: {
-          RemovableNodePlugin.show();
+        case this.showKey: {
+          this.show();
           break;
         }
-        case RemovableNodePlugin.hideKey: {
-          RemovableNodePlugin.hide();
+        case this.hideKey: {
+          this.hide();
         }
       }
     });
@@ -112,15 +112,15 @@ export const RemovableNodePlugin: PluginClass = class RemovableNodePlugin {
         RemovableNodePlugin.applyColor(this);
       });
 
-    RemovableNodePlugin.showLinks();
+    this.showLinks();
   }
 
   private static hide() {
     d3.selectAll(".node").style("display", (d: RemovableNode) => {
       if (d.selected) {
         // hide connected elements
-        RemovableNodePlugin.hideLinks(d.name);
-        RemovableNodePlugin.hideToolTips(d.name);
+        this.hideLinks(d.name);
+        this.hideToolTips(d.name);
         return "none";
       }
 
