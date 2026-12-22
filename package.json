@@ -38,7 +38,7 @@
     "vendor/cola.min.js"
   ],
   "scripts": {
-    "lint": "npx eslint $INIT_CWD/src",
+    "lint": "npx eslint $INIT_CWD",
     "build": "cd $INIT_CWD && npm run clean && npm run dev && npm run prod",
     "type-check": "npx tsc --project $INIT_CWD/tsconfig.json --noEmit",
     "check": "npm run lint && npm run type-check",
@@ -49,8 +49,7 @@
     "format": "npx prettier --ignore-unknown --ignore-path .gitignore --write",
     "build-all": "npm run build && for i in react plugins/*; do cd $i; echo 🔵 $i; npm run build; cd -; done",
     "type-check-all": "npm run type-check && for i in react plugins/*; do cd $i; echo 🔵 $i; npm run type-check; cd -; done",
-    "lint-all": "npm run lint && for i in react plugins/*; do cd $i; echo 🔵 $i; npm run lint; cd -; done",
-    "check-all": "npm run lint-all && npm run type-check-all",
+    "check-all": "npm run lint && npm run type-check-all",
     "format-all": "npx prettier --ignore-unknown --ignore-path .gitignore --write **/*.ts"
   },
   "devDependencies": {

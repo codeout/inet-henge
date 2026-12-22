@@ -21,6 +21,9 @@ const { version: reactVersion } = require("react/package.json");
 
 export default defineConfig(
   includeIgnoreFile(gitignorePath, "Imported .gitignore patterns"),
+  {
+    ignores: ["inet-henge.*", "vendor/", "plugins/*/plugin*.js"],
+  },
 
   {
     languageOptions: {
