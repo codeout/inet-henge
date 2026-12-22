@@ -1,20 +1,20 @@
-const webpack = require("webpack");
+import webpack from "webpack";
 
-const package = require("./package.json");
+import pkg from "./package.json" with { type: "json" };
 
 const banner = `
 /*!
- * inet-henge  v${package.version}
- * @author ${package.author.name}
- * @license ${package.license}
+ * inet-henge  v${pkg.version}
+ * @author ${pkg.author.name}
+ * @license ${pkg.license}
  * Copyright (c) 2016-2024 Shintaro Kojima
  */
 `;
 
-module.exports = {
+export default {
   entry: "./src/diagram",
   output: {
-    path: __dirname,
+    path: import.meta.dirname,
     libraryTarget: "umd",
   },
   resolve: {

@@ -29,16 +29,16 @@ export class Bundle {
   }
 
   static divide(links: Link[]) {
-    Bundle.groups = {};
+    this.groups = {};
 
     for (const l of links) {
-      if (l.bundle) {
-        const key = this.groupKey(l);
-        (Bundle.groups[key] || (Bundle.groups[key] = [])).push(l.id);
-      }
+      if (!l.bundle) continue;
+
+      const key = this.groupKey(l);
+      (this.groups[key] ||= []).push(l.id);
     }
 
-    return Object.values(Bundle.groups).map((ids, i) => {
+    return Object.values(this.groups).map((ids, i) => {
       return new Bundle(
         ids.map((id) => links[id]),
         i,
@@ -116,7 +116,7 @@ export class Bundle {
   private shiftMultiplier() {
     if (!this._shiftMultiplier) {
       const members = this.links[0].group() || [];
-      this._shiftMultiplier = this.links.reduce((sum, l) => (sum += l.id - (members.length - 1) / 2), 0) / 2;
+      this._shiftMultiplier = this.links.reduce((sum, l) => sum + l.id - (members.length - 1) / 2, 0) / 2;
     }
 
     return this._shiftMultiplier;

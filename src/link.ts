@@ -1,8 +1,8 @@
 import * as d3 from "d3";
 
 import { Bundle } from "./bundle";
-import type { MetaDataType } from "./meta_data";
-import { MetaData } from "./meta_data";
+import type { MetadataType } from "./metadata";
+import { Metadata } from "./metadata";
 import { Node } from "./node";
 import type { LinkPosition } from "./position_cache";
 import type { LinkDataType } from "./types/inet-henge";
@@ -25,9 +25,9 @@ export class LinkBase {
   public readonly bundle?: number | string;
   public readonly source: number | Node;
   public readonly target: number | Node;
-  public readonly metaList: MetaDataType[];
-  public readonly sourceMeta: MetaDataType[];
-  public readonly targetMeta: MetaDataType[];
+  public readonly metaList: MetadataType[];
+  public readonly sourceMeta: MetadataType[];
+  public readonly targetMeta: MetadataType[];
 
   private readonly extraClass: string;
   private width: number;
@@ -46,9 +46,9 @@ export class LinkBase {
     this.source = Node.idByName(data.source);
     this.target = Node.idByName(data.target);
     this.bundle = data.bundle;
-    this.metaList = new MetaData(data.meta).get(options.metaKeys);
-    this.sourceMeta = new MetaData(data.meta, "source").get(options.metaKeys);
-    this.targetMeta = new MetaData(data.meta, "target").get(options.metaKeys);
+    this.metaList = new Metadata(data.meta).get(options.metaKeys);
+    this.sourceMeta = new Metadata(data.meta, "source").get(options.metaKeys);
+    this.targetMeta = new Metadata(data.meta, "target").get(options.metaKeys);
     this.extraClass = data.class || "";
 
     this.width = typeof options.linkWidth === "function" ? options.linkWidth(data.meta) || 3 : options.linkWidth || 3;
@@ -62,11 +62,11 @@ export class LinkBase {
   }
 
   private register(id: number) {
-    Link.groups = Link.groups || {};
+    Link.groups ||= {};
 
-    // source and target
-    const key = [this.source, this.target].sort().toString();
-    (Link.groups[key] || (Link.groups[key] = [])).push(id);
+    // source and target are numbers until cola.start() replaces them with Node objects
+    const key = [this.source as number, this.target as number].sort((a, b) => a - b).toString();
+    (Link.groups[key] ||= []).push(id);
   }
 
   private isLabelledPath() {
@@ -94,7 +94,7 @@ export class LinkBase {
   private margin() {
     if (!this._margin) {
       const element = document.querySelector(`#${this.linkId()}`);
-      const margin = element ? globalThis.getComputedStyle(element).margin : "";
+      const margin = element ? getComputedStyle(element).margin : "";
 
       // assuming that window.getComputedStyle() returns some value link "10px" or "0px" even when not defined in .css
       this._margin = !margin || margin === "0px" ? this.defaultMargin : Number.parseInt(margin);
@@ -110,9 +110,7 @@ export class LinkBase {
       // <text /> has only one <textPath />
       const tp = p.firstChild as SVGTextPathElement;
       // center label
-      return tp.classList.contains("center")
-        ? tp.getComputedTextLength() > pathLength
-        : tp.getComputedTextLength() + this.labelXOffset > pathLength;
+      return tp.getComputedTextLength() + (tp.classList.contains("center") ? 0 : this.labelXOffset) > pathLength;
     });
 
     d3.selectAll(`text.${this.pathId()}`).classed("short", isShort);
@@ -123,7 +121,7 @@ export class LinkBase {
 
   group(): number[] {
     const groups = Link.groups ?? {};
-    return groups[[(this.source as Node).id, (this.target as Node).id].sort().toString()];
+    return groups[[(this.source as Node).id, (this.target as Node).id].sort((a, b) => a - b).toString()];
   }
 
   // OPTIMIZE: implement better right-alignment of the path, especially for multi tspans
@@ -157,12 +155,14 @@ export class LinkBase {
     const links: Link[] = [];
     const keys = ["metaList", "sourceMeta", "targetMeta"] as const;
     for (const key of keys) {
-      if (this[key]) {
-        const duped = Object.assign(Object.create(this), this);
+      if (!this[key]) continue;
 
-        for (const k of keys.filter((k) => k !== key)) duped[k] = [];
-        links.push(duped);
+      const duped = Object.assign(Object.create(this), this);
+
+      for (const k of keys) {
+        if (k !== key) duped[k] = [];
       }
+      links.push(duped);
     }
 
     return links;
@@ -268,7 +268,7 @@ export class LinkBase {
     d3.select(container).attr("class", "center").attr("text-anchor", "middle").attr("startOffset", "50%");
   }
 
-  private static appendMetaText(container: SVGGElement, meta: MetaDataType[]) {
+  private static appendMetaText(container: SVGGElement, meta: MetadataType[]) {
     for (const m of meta) {
       d3.select(container)
         .append("tspan")
@@ -406,7 +406,7 @@ const Pluggable = (Base: typeof EventableLink) => {
     }
 
     static registerConstructor(func: Constructor) {
-      Link.pluginConstructors.push(func);
+      this.pluginConstructors.push(func);
     }
   }
 

@@ -5,6 +5,7 @@
 // Always overwrite it. inet-henge resolves "cola" to this module. The patch must hit this instance.
 import * as cola from "cola";
 
-(globalThis as Record<string, unknown>).cola = cola;
+const globalForCola = globalThis as Record<string, unknown>;
+globalForCola.cola = cola;
 
 export const polyfilled = true;

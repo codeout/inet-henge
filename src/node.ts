@@ -1,7 +1,7 @@
 import * as d3 from "d3";
 
-import type { MetaDataType } from "./meta_data";
-import { MetaData } from "./meta_data";
+import type { MetadataType } from "./metadata";
+import { Metadata } from "./metadata";
 import type { NodePosition } from "./position_cache";
 import type { Color, NodeDataType } from "./types/inet-henge";
 import { classify } from "./util";
@@ -17,11 +17,11 @@ export type NodeOptions = {
 };
 
 class NodeBase {
-  private static all: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  private static all: Record<string, number> | null;
 
   public name: string;
   public group: string[];
-  public metaList: MetaDataType[];
+  public metaList: MetadataType[];
   public meta: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   public x!: number;
   public y!: number;
@@ -41,7 +41,7 @@ class NodeBase {
     this.name = data.name;
     this.group = typeof data.group === "string" ? [data.group] : data.group || [];
     this.icon = data.icon;
-    this.metaList = new MetaData(data.meta).get(options.metaKeys);
+    this.metaList = new Metadata(data.meta).get(options.metaKeys);
     this.meta = data.meta;
     this.extraClass = data.class || "";
 
@@ -54,7 +54,7 @@ class NodeBase {
   }
 
   private register(id: number) {
-    Node.all = Node.all || {};
+    Node.all ||= {};
     Node.all[this.name] = id;
   }
 
@@ -130,7 +130,7 @@ class NodeBase {
     });
   }
 
-  private static appendMetaText(container: d3.Selection<Node>, meta: MetaDataType[]) {
+  private static appendMetaText(container: d3.Selection<Node>, meta: MetadataType[]) {
     for (const m of meta) {
       container
         .append("tspan")
@@ -232,7 +232,7 @@ const Pluggable = (Base: typeof EventableNode) => {
     }
 
     static registerConstructor(func: Constructor) {
-      Node.pluginConstructors.push(func);
+      this.pluginConstructors.push(func);
     }
   }
 
