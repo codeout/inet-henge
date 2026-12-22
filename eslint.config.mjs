@@ -117,6 +117,7 @@ export default defineConfig(
       "unicorn/prefer-node-protocol": "off",
       "unicorn/prefer-string-replace-all": "off", // replaceAll() needs es2021, above both tsconfig targets
       "unicorn/prefer-switch": "off",
+      "unicorn/single-line-block-comment-style": "off", // the multiline autofix expands /** */ without the leading " * " marker
     },
   },
 
