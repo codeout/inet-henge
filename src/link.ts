@@ -150,17 +150,23 @@ export class LinkBase {
   }
 
   private split(): Link[] {
-    if (!this.metaList && !this.sourceMeta && !this.targetMeta) return [this as unknown as Link];
+    if (!this.metaList && !this.sourceMeta && !this.targetMeta) {
+      return [this as unknown as Link];
+    }
 
     const links: Link[] = [];
     const keys = ["metaList", "sourceMeta", "targetMeta"] as const;
     for (const key of keys) {
-      if (!this[key]) continue;
+      if (!this[key]) {
+        continue;
+      }
 
       const duped = Object.assign(Object.create(this), this);
 
       for (const k of keys) {
-        if (k !== key) duped[k] = [];
+        if (k !== key) {
+          duped[k] = [];
+        }
       }
       links.push(duped);
     }
@@ -251,9 +257,13 @@ export class LinkBase {
       Link.appendMetaText(this, d.sourceMeta);
       Link.appendMetaText(this, d.targetMeta);
 
-      if (d.isLabelledPath()) Link.center(this);
+      if (d.isLabelledPath()) {
+        Link.center(this);
+      }
 
-      if (d.isReversePath()) Link.theOtherEnd(this);
+      if (d.isReversePath()) {
+        Link.theOtherEnd(this);
+      }
     });
 
     Link.zoom(); // initialize

@@ -82,7 +82,9 @@ class NodeBase {
   }
 
   static idByName(name: string) {
-    if (!Node.all || Node.all[name] === undefined) throw `Unknown node "${name}"`;
+    if (!Node.all || Node.all[name] === undefined) {
+      throw `Unknown node "${name}"`;
+    }
     return Node.all[name];
   }
 
@@ -102,8 +104,11 @@ class NodeBase {
       .attr("transform", (d) => d.transform());
 
     node.each(function (this: SVGGElement, d) {
-      if (d.icon) Node.appendImage(this);
-      else Node.appendRect(this);
+      if (d.icon) {
+        Node.appendImage(this);
+      } else {
+        Node.appendRect(this);
+      }
 
       Node.appendText(this);
     });

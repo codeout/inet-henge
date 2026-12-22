@@ -83,7 +83,9 @@ export abstract class Tooltip {
   }
 
   static setHref(callback: HrefFunction) {
-    if (callback) this.href = callback;
+    if (callback) {
+      this.href = callback;
+    }
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

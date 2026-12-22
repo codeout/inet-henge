@@ -12,7 +12,9 @@ export class Metadata {
   }
 
   private slice(keys: string[]) {
-    if (!this.data) return [];
+    if (!this.data) {
+      return [];
+    }
 
     return this.extraKey ? this.sliceWithExtraKey(keys) : this.sliceWithoutExtraKey(keys);
   }
@@ -22,7 +24,9 @@ export class Metadata {
     const extraKey = this.extraKey as string;
 
     for (const k of keys) {
-      if (this.data[k] && this.data[k][extraKey]) data.push({ class: k, value: this.data[k][extraKey] });
+      if (this.data[k] && this.data[k][extraKey]) {
+        data.push({ class: k, value: this.data[k][extraKey] });
+      }
     }
 
     return data;
@@ -32,7 +36,9 @@ export class Metadata {
     const data: MetadataType[] = [];
 
     for (const k of keys) {
-      if (this.data[k]) data.push({ class: k, value: this.data[k] });
+      if (this.data[k]) {
+        data.push({ class: k, value: this.data[k] });
+      }
     }
 
     return data;

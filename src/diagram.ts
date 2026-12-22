@@ -356,7 +356,9 @@ class DiagramBase {
   }
 
   private ticksForward(count = this.options.maxTicks) {
-    for (let i = 0; i < count; i++) this.cola.tick();
+    for (let i = 0; i < count; i++) {
+      this.cola.tick();
+    }
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -386,11 +388,15 @@ class DiagramBase {
   }
 
   private hideLoadMessage() {
-    if (this.indicator) this.indicator.remove();
+    if (this.indicator) {
+      this.indicator.remove();
+    }
   }
 
   private showMessage(message: string) {
-    if (this.indicator) this.indicator.text(message);
+    if (this.indicator) {
+      this.indicator.text(message);
+    }
   }
 
   private saveInitialTranslate() {
