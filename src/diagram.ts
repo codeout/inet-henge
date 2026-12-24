@@ -89,9 +89,9 @@ class DiagramBase {
     this.options.initialTicks = options.initialTicks || 0;
     this.options.maxTicks = options.ticks || 1000;
     // true or 'fixed' (experimental) affects behavior
-    this.options.positionCache = "positionCache" in options ? options.positionCache : true;
+    this.options.positionCache = options.positionCache ?? true;
     // this is an experimental option
-    this.options.bundle = "bundle" in options ? options.bundle : false;
+    this.options.bundle = options.bundle ?? false;
     this.options.tooltip = options.tooltip;
 
     this.setDistance = this.linkDistance(options.distance || 150);
