@@ -31,14 +31,16 @@ class Bundle {
         this.space = 4;
     }
     static divide(links) {
-        Bundle.groups = {};
+        var _a;
+        this.groups = {};
         for (const l of links) {
-            if (l.bundle) {
-                const key = this.groupKey(l);
-                (Bundle.groups[key] || (Bundle.groups[key] = [])).push(l.id);
+            if (!l.bundle) {
+                continue;
             }
+            const key = this.groupKey(l);
+            ((_a = this.groups)[key] || (_a[key] = [])).push(l.id);
         }
-        return Object.values(Bundle.groups).map((ids, i) => {
+        return Object.values(this.groups).map((ids, i) => {
             return new Bundle(ids.map((id) => links[id]), i);
         });
     }
@@ -68,18 +70,23 @@ class Bundle {
     // sort by bundle with preserving order
     static sortByBundle(links) {
         return [...links].sort((a, b) => {
-            if (a.bundle && !b.bundle)
+            if (a.bundle && !b.bundle) {
                 return -1;
-            if (!a.bundle && b.bundle)
+            }
+            if (!a.bundle && b.bundle) {
                 return 1;
-            if (!a.bundle || !b.bundle)
+            }
+            if (!a.bundle || !b.bundle) {
                 return 0;
+            }
             const as = a.bundle.toString();
             const bs = b.bundle.toString();
-            if (as < bs)
+            if (as < bs) {
                 return -1;
-            if (as > bs)
+            }
+            if (as > bs) {
                 return 1;
+            }
             return 0;
         });
     }
@@ -104,7 +111,7 @@ class Bundle {
     shiftMultiplier() {
         if (!this._shiftMultiplier) {
             const members = this.links[0].group() || [];
-            this._shiftMultiplier = this.links.reduce((sum, l) => (sum += l.id - (members.length - 1) / 2), 0) / 2;
+            this._shiftMultiplier = this.links.reduce((sum, l) => sum + l.id - (members.length - 1) / 2, 0) / 2;
         }
         return this._shiftMultiplier;
     }
@@ -135,9 +142,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   LinkBase: () => (/* binding */ LinkBase)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _bundle__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./bundle */ "./src/bundle.ts");
-/* harmony import */ var _meta_data__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./meta_data */ "./src/meta_data.ts");
+/* harmony import */ var _metadata__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./metadata */ "./src/metadata.ts");
 /* harmony import */ var _node__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node */ "./src/node.ts");
 /* harmony import */ var _util__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./util */ "./src/util.ts");
 
@@ -152,9 +158,9 @@ class LinkBase {
         this.source = _node__WEBPACK_IMPORTED_MODULE_3__.Node.idByName(data.source);
         this.target = _node__WEBPACK_IMPORTED_MODULE_3__.Node.idByName(data.target);
         this.bundle = data.bundle;
-        this.metaList = new _meta_data__WEBPACK_IMPORTED_MODULE_2__.MetaData(data.meta).get(options.metaKeys);
-        this.sourceMeta = new _meta_data__WEBPACK_IMPORTED_MODULE_2__.MetaData(data.meta, "source").get(options.metaKeys);
-        this.targetMeta = new _meta_data__WEBPACK_IMPORTED_MODULE_2__.MetaData(data.meta, "target").get(options.metaKeys);
+        this.metaList = new _metadata__WEBPACK_IMPORTED_MODULE_2__.Metadata(data.meta).get(options.metaKeys);
+        this.sourceMeta = new _metadata__WEBPACK_IMPORTED_MODULE_2__.Metadata(data.meta, "source").get(options.metaKeys);
+        this.targetMeta = new _metadata__WEBPACK_IMPORTED_MODULE_2__.Metadata(data.meta, "target").get(options.metaKeys);
         this.extraClass = data.class || "";
         this.width = typeof options.linkWidth === "function" ? options.linkWidth(data.meta) || 3 : options.linkWidth || 3;
         this.defaultMargin = 15;
@@ -164,10 +170,11 @@ class LinkBase {
         this.register(id);
     }
     register(id) {
-        Link.groups = Link.groups || {};
-        // source and target
-        const key = [this.source, this.target].sort().toString();
-        (Link.groups[key] || (Link.groups[key] = [])).push(id);
+        var _a;
+        Link.groups || (Link.groups = {});
+        // source and target are numbers until cola.start() replaces them with Node objects
+        const key = [this.source, this.target].sort((a, b) => a - b).toString();
+        ((_a = Link.groups)[key] || (_a[key] = [])).push(id);
     }
     isLabelledPath() {
         return this.metaList.length > 0;
@@ -187,7 +194,7 @@ class LinkBase {
     margin() {
         if (!this._margin) {
             const element = document.querySelector(`#${this.linkId()}`);
-            const margin = element ? globalThis.getComputedStyle(element).margin : "";
+            const margin = element ? getComputedStyle(element).margin : "";
             // assuming that window.getComputedStyle() returns some value link "10px" or "0px" even when not defined in .css
             this._margin = !margin || margin === "0px" ? this.defaultMargin : Number.parseInt(margin);
         }
@@ -199,9 +206,7 @@ class LinkBase {
             // <text /> has only one <textPath />
             const tp = p.firstChild;
             // center label
-            return tp.classList.contains("center")
-                ? tp.getComputedTextLength() > pathLength
-                : tp.getComputedTextLength() + this.labelXOffset > pathLength;
+            return tp.getComputedTextLength() + (tp.classList.contains("center") ? 0 : this.labelXOffset) > pathLength;
         });
         d3__WEBPACK_IMPORTED_MODULE_0__.selectAll(`text.${this.pathId()}`).classed("short", isShort);
         // Link.scale is initially undefined
@@ -210,7 +215,7 @@ class LinkBase {
     group() {
         var _a;
         const groups = (_a = Link.groups) !== null && _a !== void 0 ? _a : {};
-        return groups[[this.source.id, this.target.id].sort().toString()];
+        return groups[[this.source.id, this.target.id].sort((a, b) => a - b).toString()];
     }
     // OPTIMIZE: implement better right-alignment of the path, especially for multi tspans
     tspanXOffset() {
@@ -235,17 +240,22 @@ class LinkBase {
             : "rotate(0)";
     }
     split() {
-        if (!this.metaList && !this.sourceMeta && !this.targetMeta)
+        if (!this.metaList && !this.sourceMeta && !this.targetMeta) {
             return [this];
+        }
         const links = [];
         const keys = ["metaList", "sourceMeta", "targetMeta"];
         for (const key of keys) {
-            if (this[key]) {
-                const duped = Object.assign(Object.create(this), this);
-                for (const k of keys.filter((k) => k !== key))
-                    duped[k] = [];
-                links.push(duped);
+            if (!this[key]) {
+                continue;
             }
+            const duped = Object.assign(Object.create(this), this);
+            for (const k of keys) {
+                if (k !== key) {
+                    duped[k] = [];
+                }
+            }
+            links.push(duped);
         }
         return links;
     }
@@ -313,10 +323,12 @@ class LinkBase {
             Link.appendMetaText(this, d.metaList);
             Link.appendMetaText(this, d.sourceMeta);
             Link.appendMetaText(this, d.targetMeta);
-            if (d.isLabelledPath())
+            if (d.isLabelledPath()) {
                 Link.center(this);
-            if (d.isReversePath())
+            }
+            if (d.isReversePath()) {
                 Link.theOtherEnd(this);
+            }
         });
         Link.zoom(); // initialize
         return [link, path, text];
@@ -429,7 +441,7 @@ const Pluggable = (Base) => {
             }
         }
         static registerConstructor(func) {
-            Link.pluginConstructors.push(func);
+            this.pluginConstructors.push(func);
         }
     }
     Link.pluginConstructors = [];
@@ -438,22 +450,22 @@ const Pluggable = (Base) => {
 // Call Pluggable at last as constructor may call methods defined in other classes
 class Link extends Pluggable(EventableLink) {
 }
-
+;
 
 
 /***/ },
 
-/***/ "./src/meta_data.ts"
-/*!**************************!*\
-  !*** ./src/meta_data.ts ***!
-  \**************************/
+/***/ "./src/metadata.ts"
+/*!*************************!*\
+  !*** ./src/metadata.ts ***!
+  \*************************/
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   MetaData: () => (/* binding */ MetaData)
+/* harmony export */   Metadata: () => (/* binding */ Metadata)
 /* harmony export */ });
-class MetaData {
+class Metadata {
     constructor(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     data, extraKey) {
@@ -464,24 +476,27 @@ class MetaData {
         return this.slice(keys).filter((k) => typeof k.value === "string");
     }
     slice(keys) {
-        if (!this.data)
+        if (!this.data) {
             return [];
+        }
         return this.extraKey ? this.sliceWithExtraKey(keys) : this.sliceWithoutExtraKey(keys);
     }
     sliceWithExtraKey(keys) {
         const data = [];
         const extraKey = this.extraKey;
         for (const k of keys) {
-            if (this.data[k] && this.data[k][extraKey])
+            if (this.data[k] && this.data[k][extraKey]) {
                 data.push({ class: k, value: this.data[k][extraKey] });
+            }
         }
         return data;
     }
     sliceWithoutExtraKey(keys) {
         const data = [];
         for (const k of keys) {
-            if (this.data[k])
+            if (this.data[k]) {
                 data.push({ class: k, value: this.data[k] });
+            }
         }
         return data;
     }
@@ -501,8 +516,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   Node: () => (/* binding */ Node)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _meta_data__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./meta_data */ "./src/meta_data.ts");
+/* harmony import */ var _metadata__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./metadata */ "./src/metadata.ts");
 /* harmony import */ var _util__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./util */ "./src/util.ts");
 
 
@@ -514,40 +528,43 @@ class NodeBase {
         this.name = data.name;
         this.group = typeof data.group === "string" ? [data.group] : data.group || [];
         this.icon = data.icon;
-        this.metaList = new _meta_data__WEBPACK_IMPORTED_MODULE_1__.MetaData(data.meta).get(options.metaKeys);
+        this.metaList = new _metadata__WEBPACK_IMPORTED_MODULE_1__.Metadata(data.meta).get(options.metaKeys);
         this.meta = data.meta;
         this.extraClass = data.class || "";
-        this.width = options.width || 60;
-        this.height = options.height || 40;
+        // the margin enlarges the box for the layout, and keeps the drawn rect at the same size
+        this.margin = options.margin;
+        this.width = options.width + 2 * this.margin.x;
+        this.height = options.height + 2 * this.margin.y;
         this.padding = 3;
         this.tspanOffset = "1.1em";
         this.register(id);
     }
     register(id) {
-        Node.all = Node.all || {};
+        Node.all || (Node.all = {});
         Node.all[this.name] = id;
     }
     transform() {
-        const x = this.x - this.width / 2 + this.padding;
-        const y = this.y - this.height / 2 + this.padding;
+        const x = this.x - this.width / 2 + this.padding + this.margin.x;
+        const y = this.y - this.height / 2 + this.padding + this.margin.y;
         return `translate(${x}, ${y})`;
     }
-    nodeWidth() {
-        return this.width - 2 * this.padding;
+    rectWidth() {
+        return this.width - 2 * (this.padding + this.margin.x);
     }
-    nodeHeight() {
-        return this.height - 2 * this.padding;
+    rectHeight() {
+        return this.height - 2 * (this.padding + this.margin.y);
     }
     xForText() {
-        return this.nodeWidth() / 2;
+        return this.rectWidth() / 2;
     }
     yForText() {
-        // svg ignores padding for some reason
-        return this.height / 2;
+        // put the baseline 3px below the center of the rect
+        return this.rectHeight() / 2 + 3;
     }
     static idByName(name) {
-        if (!Node.all || Node.all[name] === undefined)
+        if (!Node.all || Node.all[name] === undefined) {
             throw `Unknown node "${name}"`;
+        }
         return Node.all[name];
     }
     nodeId() {
@@ -564,10 +581,12 @@ class NodeBase {
             .attr("name", (d) => d.name)
             .attr("transform", (d) => d.transform());
         node.each(function (d) {
-            if (d.icon)
+            if (d.icon) {
                 Node.appendImage(this);
-            else
+            }
+            else {
                 Node.appendRect(this);
+            }
             Node.appendText(this);
         });
         return node;
@@ -604,15 +623,15 @@ class NodeBase {
             .attr("class", (d) => `node image ${(0,_util__WEBPACK_IMPORTED_MODULE_2__.classify)(d.name)} ${d.extraClass}`)
             .append("image")
             .attr("xlink:href", (d) => d.icon)
-            .attr("width", (d) => d.nodeWidth())
-            .attr("height", (d) => d.nodeHeight());
+            .attr("width", (d) => d.rectWidth())
+            .attr("height", (d) => d.rectHeight());
     }
     static appendRect(container) {
         d3__WEBPACK_IMPORTED_MODULE_0__.select(container)
             .attr("class", (d) => `node rect ${(0,_util__WEBPACK_IMPORTED_MODULE_2__.classify)(d.name)} ${d.extraClass}`)
             .append("rect")
-            .attr("width", (d) => d.nodeWidth())
-            .attr("height", (d) => d.nodeHeight())
+            .attr("width", (d) => d.rectWidth())
+            .attr("height", (d) => d.rectHeight())
             .attr("rx", 5)
             .attr("ry", 5)
             // every node passes the same key, which gives every node the same color
@@ -671,7 +690,7 @@ const Pluggable = (Base) => {
             }
         }
         static registerConstructor(func) {
-            Node.pluginConstructors.push(func);
+            this.pluginConstructors.push(func);
         }
     }
     Node.pluginConstructors = [];
@@ -680,7 +699,7 @@ const Pluggable = (Base) => {
 // Call Pluggable at last as constructor may call methods defined in other classes
 class Node extends Pluggable(EventableNode) {
 }
-
+;
 
 
 /***/ },
@@ -693,10 +712,14 @@ class Node extends Pluggable(EventableNode) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   classify: () => (/* binding */ classify)
+/* harmony export */   classify: () => (/* binding */ classify),
+/* harmony export */   xy: () => (/* binding */ xy)
 /* harmony export */ });
 function classify(string) {
     return string.replace(" ", "-").toLowerCase();
+}
+function xy(value) {
+    return typeof value === "number" ? { x: value, y: value } : { x: value === null || value === void 0 ? void 0 : value.x, y: value === null || value === void 0 ? void 0 : value.y };
 }
 
 
@@ -745,16 +768,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE_d3__;
 /******/ 	}
 /******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	// getDefaultExport function for compatibility with non-harmony modules
-/******/ 	__webpack_require__.n = (module) => {
-/******/ 		const getter = module && module.__esModule ?
-/******/ 			() => (module['default']) :
-/******/ 			() => (module);
-/******/ 		__webpack_require__.d(getter, { a: getter });
-/******/ 		return getter;
-/******/ 	};
-/******/ 	
 /******/ 	/* webpack/runtime/define property getters */
 /******/ 	// define getter/value functions for harmony exports
 /******/ 	__webpack_require__.d = (exports, definition) => {
@@ -771,8 +784,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE_d3__;
 /******/ 	/* webpack/runtime/make namespace object */
 /******/ 	// define __esModule on exports
 /******/ 	__webpack_require__.r = (exports) => {
-/******/ 		Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-/******/ 		Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 		Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } });
 /******/ 	};
 /******/ 	
 /************************************************************************/
@@ -788,7 +800,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _src_link__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../src/link */ "./src/link.ts");
 var _a;
 
