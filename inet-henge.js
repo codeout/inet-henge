@@ -1,8 +1,8 @@
 /*!
- * inet-henge  v1.5.0
+ * inet-henge  v1.6.0
  * @author Shintaro Kojima
  * @license MIT
- * Copyright (c) 2016-2024 Shintaro Kojima
+ * Copyright (c) 2016-2026 Shintaro Kojima
  */
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
@@ -1118,14 +1118,16 @@ class Bundle {
         this.space = 4;
     }
     static divide(links) {
-        Bundle.groups = {};
+        var _a;
+        this.groups = {};
         for (const l of links) {
-            if (l.bundle) {
-                const key = this.groupKey(l);
-                (Bundle.groups[key] || (Bundle.groups[key] = [])).push(l.id);
+            if (!l.bundle) {
+                continue;
             }
+            const key = this.groupKey(l);
+            ((_a = this.groups)[key] || (_a[key] = [])).push(l.id);
         }
-        return Object.values(Bundle.groups).map((ids, i) => {
+        return Object.values(this.groups).map((ids, i) => {
             return new Bundle(ids.map((id) => links[id]), i);
         });
     }
@@ -1155,18 +1157,23 @@ class Bundle {
     // sort by bundle with preserving order
     static sortByBundle(links) {
         return [...links].sort((a, b) => {
-            if (a.bundle && !b.bundle)
+            if (a.bundle && !b.bundle) {
                 return -1;
-            if (!a.bundle && b.bundle)
+            }
+            if (!a.bundle && b.bundle) {
                 return 1;
-            if (!a.bundle || !b.bundle)
+            }
+            if (!a.bundle || !b.bundle) {
                 return 0;
+            }
             const as = a.bundle.toString();
             const bs = b.bundle.toString();
-            if (as < bs)
+            if (as < bs) {
                 return -1;
-            if (as > bs)
+            }
+            if (as > bs) {
                 return 1;
+            }
             return 0;
         });
     }
@@ -1191,7 +1198,7 @@ class Bundle {
     shiftMultiplier() {
         if (!this._shiftMultiplier) {
             const members = this.links[0].group() || [];
-            this._shiftMultiplier = this.links.reduce((sum, l) => (sum += l.id - (members.length - 1) / 2), 0) / 2;
+            this._shiftMultiplier = this.links.reduce((sum, l) => sum + l.id - (members.length - 1) / 2, 0) / 2;
         }
         return this._shiftMultiplier;
     }
@@ -1223,7 +1230,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   GroupBase: () => (/* binding */ GroupBase)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _util__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./util */ "./src/util.ts");
 
 
@@ -1246,7 +1252,7 @@ class GroupBase {
         const groups = {};
         const register = (name, node, parent) => {
             const key = `${parent}:${name}`;
-            groups[key] = groups[key] || new Group(name, options);
+            groups[key] || (groups[key] = new Group(name, options));
             // hacky but required due to WebCola implementation
             groups[key].push(node);
         };
@@ -1259,8 +1265,9 @@ class GroupBase {
                 }
             }
             // Node type based group
-            for (const name of node.group)
+            for (const name of node.group) {
                 register(name, node, String(result));
+            }
         }
         return Object.values(groups);
     }
@@ -1350,7 +1357,7 @@ const Pluggable = (Base) => {
             }
         }
         static registerConstructor(func) {
-            Group.pluginConstructors.push(func);
+            this.pluginConstructors.push(func);
         }
     }
     Group.pluginConstructors = [];
@@ -1359,7 +1366,7 @@ const Pluggable = (Base) => {
 // Call Pluggable at last as constructor may call methods defined in other classes
 class Group extends Pluggable(EventableGroup) {
 }
-
+;
 
 
 /***/ },
@@ -1377,9 +1384,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   LinkBase: () => (/* binding */ LinkBase)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _bundle__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./bundle */ "./src/bundle.ts");
-/* harmony import */ var _meta_data__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./meta_data */ "./src/meta_data.ts");
+/* harmony import */ var _metadata__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./metadata */ "./src/metadata.ts");
 /* harmony import */ var _node__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node */ "./src/node.ts");
 /* harmony import */ var _util__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./util */ "./src/util.ts");
 
@@ -1394,9 +1400,9 @@ class LinkBase {
         this.source = _node__WEBPACK_IMPORTED_MODULE_3__.Node.idByName(data.source);
         this.target = _node__WEBPACK_IMPORTED_MODULE_3__.Node.idByName(data.target);
         this.bundle = data.bundle;
-        this.metaList = new _meta_data__WEBPACK_IMPORTED_MODULE_2__.MetaData(data.meta).get(options.metaKeys);
-        this.sourceMeta = new _meta_data__WEBPACK_IMPORTED_MODULE_2__.MetaData(data.meta, "source").get(options.metaKeys);
-        this.targetMeta = new _meta_data__WEBPACK_IMPORTED_MODULE_2__.MetaData(data.meta, "target").get(options.metaKeys);
+        this.metaList = new _metadata__WEBPACK_IMPORTED_MODULE_2__.Metadata(data.meta).get(options.metaKeys);
+        this.sourceMeta = new _metadata__WEBPACK_IMPORTED_MODULE_2__.Metadata(data.meta, "source").get(options.metaKeys);
+        this.targetMeta = new _metadata__WEBPACK_IMPORTED_MODULE_2__.Metadata(data.meta, "target").get(options.metaKeys);
         this.extraClass = data.class || "";
         this.width = typeof options.linkWidth === "function" ? options.linkWidth(data.meta) || 3 : options.linkWidth || 3;
         this.defaultMargin = 15;
@@ -1406,10 +1412,11 @@ class LinkBase {
         this.register(id);
     }
     register(id) {
-        Link.groups = Link.groups || {};
-        // source and target
-        const key = [this.source, this.target].sort().toString();
-        (Link.groups[key] || (Link.groups[key] = [])).push(id);
+        var _a;
+        Link.groups || (Link.groups = {});
+        // source and target are numbers until cola.start() replaces them with Node objects
+        const key = [this.source, this.target].sort((a, b) => a - b).toString();
+        ((_a = Link.groups)[key] || (_a[key] = [])).push(id);
     }
     isLabelledPath() {
         return this.metaList.length > 0;
@@ -1429,7 +1436,7 @@ class LinkBase {
     margin() {
         if (!this._margin) {
             const element = document.querySelector(`#${this.linkId()}`);
-            const margin = element ? globalThis.getComputedStyle(element).margin : "";
+            const margin = element ? getComputedStyle(element).margin : "";
             // assuming that window.getComputedStyle() returns some value link "10px" or "0px" even when not defined in .css
             this._margin = !margin || margin === "0px" ? this.defaultMargin : Number.parseInt(margin);
         }
@@ -1441,9 +1448,7 @@ class LinkBase {
             // <text /> has only one <textPath />
             const tp = p.firstChild;
             // center label
-            return tp.classList.contains("center")
-                ? tp.getComputedTextLength() > pathLength
-                : tp.getComputedTextLength() + this.labelXOffset > pathLength;
+            return tp.getComputedTextLength() + (tp.classList.contains("center") ? 0 : this.labelXOffset) > pathLength;
         });
         d3__WEBPACK_IMPORTED_MODULE_0__.selectAll(`text.${this.pathId()}`).classed("short", isShort);
         // Link.scale is initially undefined
@@ -1452,7 +1457,7 @@ class LinkBase {
     group() {
         var _a;
         const groups = (_a = Link.groups) !== null && _a !== void 0 ? _a : {};
-        return groups[[this.source.id, this.target.id].sort().toString()];
+        return groups[[this.source.id, this.target.id].sort((a, b) => a - b).toString()];
     }
     // OPTIMIZE: implement better right-alignment of the path, especially for multi tspans
     tspanXOffset() {
@@ -1477,17 +1482,22 @@ class LinkBase {
             : "rotate(0)";
     }
     split() {
-        if (!this.metaList && !this.sourceMeta && !this.targetMeta)
+        if (!this.metaList && !this.sourceMeta && !this.targetMeta) {
             return [this];
+        }
         const links = [];
         const keys = ["metaList", "sourceMeta", "targetMeta"];
         for (const key of keys) {
-            if (this[key]) {
-                const duped = Object.assign(Object.create(this), this);
-                for (const k of keys.filter((k) => k !== key))
-                    duped[k] = [];
-                links.push(duped);
+            if (!this[key]) {
+                continue;
             }
+            const duped = Object.assign(Object.create(this), this);
+            for (const k of keys) {
+                if (k !== key) {
+                    duped[k] = [];
+                }
+            }
+            links.push(duped);
         }
         return links;
     }
@@ -1555,10 +1565,12 @@ class LinkBase {
             Link.appendMetaText(this, d.metaList);
             Link.appendMetaText(this, d.sourceMeta);
             Link.appendMetaText(this, d.targetMeta);
-            if (d.isLabelledPath())
+            if (d.isLabelledPath()) {
                 Link.center(this);
-            if (d.isReversePath())
+            }
+            if (d.isReversePath()) {
                 Link.theOtherEnd(this);
+            }
         });
         Link.zoom(); // initialize
         return [link, path, text];
@@ -1671,7 +1683,7 @@ const Pluggable = (Base) => {
             }
         }
         static registerConstructor(func) {
-            Link.pluginConstructors.push(func);
+            this.pluginConstructors.push(func);
         }
     }
     Link.pluginConstructors = [];
@@ -1680,7 +1692,7 @@ const Pluggable = (Base) => {
 // Call Pluggable at last as constructor may call methods defined in other classes
 class Link extends Pluggable(EventableLink) {
 }
-
+;
 
 
 /***/ },
@@ -1697,7 +1709,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   LinkTooltip: () => (/* binding */ LinkTooltip)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _tooltip__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./tooltip */ "./src/tooltip.ts");
 /* harmony import */ var _util__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./util */ "./src/util.ts");
 
@@ -1722,13 +1733,13 @@ class LinkTooltip extends _tooltip__WEBPACK_IMPORTED_MODULE_1__.Tooltip {
     static appendText(container) {
         const path = d3__WEBPACK_IMPORTED_MODULE_0__.select(container).append("path").attr("fill", "#f8f1e9");
         const text = d3__WEBPACK_IMPORTED_MODULE_0__.select(container).append("text");
-        LinkTooltip.appendNameValue(text, "source", (d) => d.link.source.name);
+        this.appendNameValue(text, "source", (d) => d.link.source.name);
         text.each(function (d) {
             for (const m of d.link.sourceMeta) {
                 LinkTooltip.appendNameValue(text, m.class, m.value, false);
             }
         });
-        LinkTooltip.appendNameValue(text, "target", (d) => d.link.target.name, true);
+        this.appendNameValue(text, "target", (d) => d.link.target.name, true);
         text.each(function (d) {
             for (const m of d.link.targetMeta) {
                 LinkTooltip.appendNameValue(text, m.class, m.value, false);
@@ -1749,18 +1760,18 @@ LinkTooltip.type = "link";
 
 /***/ },
 
-/***/ "./src/meta_data.ts"
-/*!**************************!*\
-  !*** ./src/meta_data.ts ***!
-  \**************************/
+/***/ "./src/metadata.ts"
+/*!*************************!*\
+  !*** ./src/metadata.ts ***!
+  \*************************/
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   MetaData: () => (/* binding */ MetaData)
+/* harmony export */   Metadata: () => (/* binding */ Metadata)
 /* harmony export */ });
-class MetaData {
+class Metadata {
     constructor(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     data, extraKey) {
@@ -1771,24 +1782,27 @@ class MetaData {
         return this.slice(keys).filter((k) => typeof k.value === "string");
     }
     slice(keys) {
-        if (!this.data)
+        if (!this.data) {
             return [];
+        }
         return this.extraKey ? this.sliceWithExtraKey(keys) : this.sliceWithoutExtraKey(keys);
     }
     sliceWithExtraKey(keys) {
         const data = [];
         const extraKey = this.extraKey;
         for (const k of keys) {
-            if (this.data[k] && this.data[k][extraKey])
+            if (this.data[k] && this.data[k][extraKey]) {
                 data.push({ class: k, value: this.data[k][extraKey] });
+            }
         }
         return data;
     }
     sliceWithoutExtraKey(keys) {
         const data = [];
         for (const k of keys) {
-            if (this.data[k])
+            if (this.data[k]) {
                 data.push({ class: k, value: this.data[k] });
+            }
         }
         return data;
     }
@@ -1809,8 +1823,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   Node: () => (/* binding */ Node)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _meta_data__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./meta_data */ "./src/meta_data.ts");
+/* harmony import */ var _metadata__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./metadata */ "./src/metadata.ts");
 /* harmony import */ var _util__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./util */ "./src/util.ts");
 
 
@@ -1822,40 +1835,43 @@ class NodeBase {
         this.name = data.name;
         this.group = typeof data.group === "string" ? [data.group] : data.group || [];
         this.icon = data.icon;
-        this.metaList = new _meta_data__WEBPACK_IMPORTED_MODULE_1__.MetaData(data.meta).get(options.metaKeys);
+        this.metaList = new _metadata__WEBPACK_IMPORTED_MODULE_1__.Metadata(data.meta).get(options.metaKeys);
         this.meta = data.meta;
         this.extraClass = data.class || "";
-        this.width = options.width || 60;
-        this.height = options.height || 40;
+        // the margin enlarges the box for the layout, and keeps the drawn rect at the same size
+        this.margin = options.margin;
+        this.width = options.width + 2 * this.margin.x;
+        this.height = options.height + 2 * this.margin.y;
         this.padding = 3;
         this.tspanOffset = "1.1em";
         this.register(id);
     }
     register(id) {
-        Node.all = Node.all || {};
+        Node.all || (Node.all = {});
         Node.all[this.name] = id;
     }
     transform() {
-        const x = this.x - this.width / 2 + this.padding;
-        const y = this.y - this.height / 2 + this.padding;
+        const x = this.x - this.width / 2 + this.padding + this.margin.x;
+        const y = this.y - this.height / 2 + this.padding + this.margin.y;
         return `translate(${x}, ${y})`;
     }
-    nodeWidth() {
-        return this.width - 2 * this.padding;
+    rectWidth() {
+        return this.width - 2 * (this.padding + this.margin.x);
     }
-    nodeHeight() {
-        return this.height - 2 * this.padding;
+    rectHeight() {
+        return this.height - 2 * (this.padding + this.margin.y);
     }
     xForText() {
-        return this.nodeWidth() / 2;
+        return this.rectWidth() / 2;
     }
     yForText() {
-        // svg ignores padding for some reason
-        return this.height / 2;
+        // put the baseline 3px below the center of the rect
+        return this.rectHeight() / 2 + 3;
     }
     static idByName(name) {
-        if (!Node.all || Node.all[name] === undefined)
+        if (!Node.all || Node.all[name] === undefined) {
             throw `Unknown node "${name}"`;
+        }
         return Node.all[name];
     }
     nodeId() {
@@ -1872,10 +1888,12 @@ class NodeBase {
             .attr("name", (d) => d.name)
             .attr("transform", (d) => d.transform());
         node.each(function (d) {
-            if (d.icon)
+            if (d.icon) {
                 Node.appendImage(this);
-            else
+            }
+            else {
                 Node.appendRect(this);
+            }
             Node.appendText(this);
         });
         return node;
@@ -1912,15 +1930,15 @@ class NodeBase {
             .attr("class", (d) => `node image ${(0,_util__WEBPACK_IMPORTED_MODULE_2__.classify)(d.name)} ${d.extraClass}`)
             .append("image")
             .attr("xlink:href", (d) => d.icon)
-            .attr("width", (d) => d.nodeWidth())
-            .attr("height", (d) => d.nodeHeight());
+            .attr("width", (d) => d.rectWidth())
+            .attr("height", (d) => d.rectHeight());
     }
     static appendRect(container) {
         d3__WEBPACK_IMPORTED_MODULE_0__.select(container)
             .attr("class", (d) => `node rect ${(0,_util__WEBPACK_IMPORTED_MODULE_2__.classify)(d.name)} ${d.extraClass}`)
             .append("rect")
-            .attr("width", (d) => d.nodeWidth())
-            .attr("height", (d) => d.nodeHeight())
+            .attr("width", (d) => d.rectWidth())
+            .attr("height", (d) => d.rectHeight())
             .attr("rx", 5)
             .attr("ry", 5)
             // every node passes the same key, which gives every node the same color
@@ -1979,7 +1997,7 @@ const Pluggable = (Base) => {
             }
         }
         static registerConstructor(func) {
-            Node.pluginConstructors.push(func);
+            this.pluginConstructors.push(func);
         }
     }
     Node.pluginConstructors = [];
@@ -1988,7 +2006,7 @@ const Pluggable = (Base) => {
 // Call Pluggable at last as constructor may call methods defined in other classes
 class Node extends Pluggable(EventableNode) {
 }
-
+;
 
 
 /***/ },
@@ -2005,7 +2023,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   NodeTooltip: () => (/* binding */ NodeTooltip)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _tooltip__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./tooltip */ "./src/tooltip.ts");
 
 
@@ -2027,7 +2044,7 @@ class NodeTooltip extends _tooltip__WEBPACK_IMPORTED_MODULE_1__.Tooltip {
     static appendText(container) {
         const path = d3__WEBPACK_IMPORTED_MODULE_0__.select(container).append("path").attr("fill", "#f8f1e9");
         const text = d3__WEBPACK_IMPORTED_MODULE_0__.select(container).append("text");
-        NodeTooltip.appendNameValue(text, "node", (d) => d.node.name);
+        this.appendNameValue(text, "node", (d) => d.node.name);
         text.each(function (d) {
             for (const [i, m] of d.node.metaList.entries()) {
                 NodeTooltip.appendNameValue(text, m.class, m.value, i === 0);
@@ -2058,9 +2075,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var crypto_js_md5__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(crypto_js_md5__WEBPACK_IMPORTED_MODULE_0__);
 
 class PositionCache {
-    constructor(data, pop, md5) {
+    constructor(data, pop, layoutInputs, md5) {
         this.data = data;
         this.pop = pop;
+        this.layoutInputs = layoutInputs;
         // properties below can be undefined
         this.cachedMd5 = md5;
     }
@@ -2090,6 +2108,7 @@ class PositionCache {
         if (data.pop === "undefined") {
             data.pop = "null"; // unify undefined with null
         }
+        data.layoutInputs = this.layoutInputs;
         if (data.nodes) {
             for (const i of data.nodes) {
                 const partial = i;
@@ -2150,18 +2169,20 @@ class PositionCache {
     match(data, pop) {
         return this.cachedMd5 === this.md5(data, pop);
     }
-    static load(data, pop) {
+    static load(data, pop, layoutInputs) {
         const cache = this.get();
-        if (cache) {
-            const position = new PositionCache(data, pop, cache.md5);
-            if (position.match(data, pop)) {
-                // if data and pop match saved md5
-                position.group = cache.group;
-                position.node = cache.node;
-                position.link = cache.link;
-                return position;
-            }
+        if (!cache) {
+            return;
         }
+        const position = new PositionCache(data, pop, layoutInputs, cache.md5);
+        if (!position.match(data, pop)) {
+            return;
+        }
+        // if data, pop and layout inputs match saved md5
+        position.group = cache.group;
+        position.node = cache.node;
+        position.link = cache.link;
+        return position;
     }
 }
 
@@ -2180,7 +2201,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   Tooltip: () => (/* binding */ Tooltip)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
 
 class Tooltip {
     constructor(eventType, options = {}) {
@@ -2237,8 +2257,9 @@ class Tooltip {
         });
     }
     static setHref(callback) {
-        if (callback)
+        if (callback) {
             this.href = callback;
+        }
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     static render(layer, tooltips) {
@@ -2340,10 +2361,14 @@ class Tooltip {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   classify: () => (/* binding */ classify)
+/* harmony export */   classify: () => (/* binding */ classify),
+/* harmony export */   xy: () => (/* binding */ xy)
 /* harmony export */ });
 function classify(string) {
     return string.replace(" ", "-").toLowerCase();
+}
+function xy(value) {
+    return typeof value === "number" ? { x: value, y: value } : { x: value === null || value === void 0 ? void 0 : value.x, y: value === null || value === void 0 ? void 0 : value.y };
 }
 
 
@@ -2359,25 +2384,35 @@ function classify(string) {
 
 // Keep the upstream code as is. cola comes from the <script> tag, like the rest of the UMD build.
 /* global cola */
-/* eslint-disable no-redeclare, @typescript-eslint/no-this-alias, unicorn/no-array-for-each, unicorn/no-this-assignment, unicorn/no-typeof-undefined */
+/* eslint-disable no-redeclare, @typescript-eslint/no-this-alias, unicorn/no-for-each, unicorn/no-this-assignment, unicorn/no-this-outside-of-class, unicorn/no-typeof-undefined */
 
 function unionCount(a, b) {
   var u = {};
-  for (var i in a) u[i] = {};
-  for (var i in b) u[i] = {};
+  for (var i in a) {
+    u[i] = {};
+  }
+  for (var i in b) {
+    u[i] = {};
+  }
   return Object.keys(u).length;
 }
 
 function intersectionCount(a, b) {
   var n = 0;
-  for (var i in a) if (typeof b[i] !== "undefined") ++n;
+  for (var i in a) {
+    if (typeof b[i] !== "undefined") {
+      ++n;
+    }
+  }
   return n;
 }
 
 function getNeighbours(links, la) {
   var neighbours = {};
   var addNeighbours = function (u, v) {
-    if (typeof neighbours[u] === "undefined") neighbours[u] = {};
+    if (typeof neighbours[u] === "undefined") {
+      neighbours[u] = {};
+    }
     neighbours[u][v] = {};
   };
   links.forEach(function (e) {
@@ -2398,10 +2433,7 @@ function computeLinkLengths(links, w, f, la) {
   });
 }
 
-function jaccardLinkLengths(links, la, w) {
-  if (w === void 0) {
-    w = 1;
-  }
+function jaccardLinkLengths(links, la, w = 1) {
   computeLinkLengths(
     links,
     w,
@@ -2532,8 +2564,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE_d3__;
 /******/ 	/* webpack/runtime/make namespace object */
 /******/ 	// define __esModule on exports
 /******/ 	__webpack_require__.r = (exports) => {
-/******/ 		Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-/******/ 		Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 		Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } });
 /******/ 	};
 /******/ 	
 /************************************************************************/
@@ -2549,11 +2580,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   Diagram: () => (/* binding */ Diagram)
 /* harmony export */ });
 /* harmony import */ var _hack_cola__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./hack_cola */ "./src/hack_cola.js");
-/* harmony import */ var _hack_cola__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_hack_cola__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var webcola__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! webcola */ "webcola");
-/* harmony import */ var webcola__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(webcola__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _bundle__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./bundle */ "./src/bundle.ts");
 /* harmony import */ var _group__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./group */ "./src/group.ts");
 /* harmony import */ var _link__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./link */ "./src/link.ts");
@@ -2561,6 +2589,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./node */ "./src/node.ts");
 /* harmony import */ var _node_tooltip__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./node_tooltip */ "./src/node_tooltip.ts");
 /* harmony import */ var _position_cache__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./position_cache */ "./src/position_cache.ts");
+/* harmony import */ var _util__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./util */ "./src/util.ts");
+
 
 
 
@@ -2573,23 +2603,14 @@ __webpack_require__.r(__webpack_exports__);
 
 class DiagramBase {
     constructor(container, urlOrData, options) {
+        var _a, _b, _c;
         options || (options = {});
-        this.options = Object.assign({}, options);
-        this.options.selector = container;
-        this.options.urlOrData = urlOrData;
-        this.options.groupPattern = options.pop;
-        this.options.width = options.width || 960;
-        this.options.height = options.height || 600;
-        this.options.positionHint = options.positionHint || {};
-        this.options.positionConstraints = options.positionConstraints || [];
-        this.options.color = options.color || d3__WEBPACK_IMPORTED_MODULE_1__.scale.category20();
-        this.options.initialTicks = options.initialTicks || 0;
-        this.options.maxTicks = options.ticks || 1000;
-        // true or 'fixed' (experimental) affects behavior
-        this.options.positionCache = "positionCache" in options ? options.positionCache : true;
-        // this is an experimental option
-        this.options.bundle = "bundle" in options ? options.bundle : false;
-        this.options.tooltip = options.tooltip;
+        const size = options.size === undefined ? { x: options.width, y: options.height } : (0,_util__WEBPACK_IMPORTED_MODULE_10__.xy)(options.size);
+        const nodeSize = options.nodeSize === undefined ? { x: options.nodeWidth, y: options.nodeHeight } : (0,_util__WEBPACK_IMPORTED_MODULE_10__.xy)(options.nodeSize);
+        const nodeMargin = (0,_util__WEBPACK_IMPORTED_MODULE_10__.xy)(options.nodeMargin);
+        this.options = Object.assign(Object.assign({}, options), { size: { x: size.x || 960, y: size.y || 600 }, nodeSize: { x: nodeSize.x || 60, y: nodeSize.y || 40 }, nodeMargin: { x: nodeMargin.x || 0, y: nodeMargin.y || 0 }, initialTicks: options.initialTicks || 0, ticks: options.ticks || 1000, positionCache: (_a = options.positionCache) !== null && _a !== void 0 ? _a : true, positionHint: options.positionHint || {}, positionConstraints: options.positionConstraints || [], bundle: (_b = options.bundle) !== null && _b !== void 0 ? _b : false, color: options.color || d3__WEBPACK_IMPORTED_MODULE_1__.scale.category20(), fit: (_c = options.fit) !== null && _c !== void 0 ? _c : true, 
+            // internal options
+            selector: container, urlOrData, groupPattern: options.pop, meta: [] });
         this.setDistance = this.linkDistance(options.distance || 150);
         _node_tooltip__WEBPACK_IMPORTED_MODULE_8__.NodeTooltip.setHref(options.href);
         _link_tooltip__WEBPACK_IMPORTED_MODULE_6__.LinkTooltip.setHref(options.href);
@@ -2604,7 +2625,7 @@ class DiagramBase {
             this.renderTimer = setTimeout(() => {
                 // run asynchronously
                 this.render(this.options.urlOrData);
-            });
+            }, 0);
         }
         else {
             // Keep the handle. destroy() has to abort a response that has not arrived yet.
@@ -2621,26 +2642,22 @@ class DiagramBase {
         return webcola__WEBPACK_IMPORTED_MODULE_2__.d3adaptor()
             .avoidOverlaps(true)
             .handleDisconnected(false)
-            .size([this.options.width, this.options.height]);
+            .size([this.options.size.x, this.options.size.y]);
     }
     initSvg() {
         this.zoom = d3__WEBPACK_IMPORTED_MODULE_1__.behavior.zoom();
         // keep the root. destroy() removes this element, and nothing else the container holds
         this.svgRoot = d3__WEBPACK_IMPORTED_MODULE_1__.select(this.options.selector)
             .append("svg")
-            .attr("width", this.options.width)
-            .attr("height", this.options.height);
+            .attr("width", this.options.size.x)
+            .attr("height", this.options.size.y);
+        const zoomLayer = this.svgRoot.append("g");
+        // The rect receives wheel and drag events on empty areas. It stays out of the transformed group, and covers the
+        // whole svg at any position and scale.
+        zoomLayer.append("rect").attr("width", this.options.size.x).attr("height", this.options.size.y).style("opacity", 0);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const container = this.svgRoot
-            .append("g")
-            .call(this.zoom.on("zoom", () => this.zoomCallback(container)))
-            .append("g");
-        container
-            .append("rect")
-            .attr("width", this.options.width * 10) // 10 is huge enough
-            .attr("height", this.options.height * 10)
-            .attr("transform", `translate(-${this.options.width * 5}, -${this.options.height * 5})`)
-            .style("opacity", 0);
+        const container = zoomLayer.append("g");
+        zoomLayer.call(this.zoom.on("zoom", () => this.zoomCallback(container)));
         return container;
     }
     render(data) {
@@ -2648,8 +2665,9 @@ class DiagramBase {
         try {
             const nodes = data.nodes
                 ? data.nodes.map((n, i) => new _node__WEBPACK_IMPORTED_MODULE_7__.Node(n, i, {
-                    width: this.options.nodeWidth,
-                    height: this.options.nodeHeight,
+                    width: this.options.nodeSize.x,
+                    height: this.options.nodeSize.y,
+                    margin: this.options.nodeMargin,
                     metaKeys: this.options.meta,
                     color: this.options.color,
                     tooltip: !!this.options.tooltip,
@@ -2669,7 +2687,7 @@ class DiagramBase {
             const linkTooltips = links.map((l) => new _link_tooltip__WEBPACK_IMPORTED_MODULE_6__.LinkTooltip(l, this.options.tooltip));
             const bundles = _bundle__WEBPACK_IMPORTED_MODULE_3__.Bundle.divide(links);
             this.cola.nodes(nodes).links(links).groups(groups);
-            this.applyConstraints(this.options.positionConstraints, nodes);
+            const { orderedGroups } = this.applyConstraints(this.options.positionConstraints, nodes);
             this.setDistance(this.cola);
             // start to update Link.source and Link.target with Node object after initial layout iterations without any
             // constraints
@@ -2703,22 +2721,29 @@ class DiagramBase {
             }));
             // without path calculation
             this.configureTick(group, node, link);
-            this.positionCache = _position_cache__WEBPACK_IMPORTED_MODULE_9__.PositionCache.load(data, this.options.groupPattern);
+            const nodeCallback = this.options.positionHint.nodeCallback;
+            const positionHint = nodeCallback && node.data().map((d) => nodeCallback(d));
+            const layoutInputs = this.layoutInputs(links, positionHint);
+            this.positionCache = _position_cache__WEBPACK_IMPORTED_MODULE_9__.PositionCache.load(data, this.options.groupPattern, layoutInputs);
             if (this.options.positionCache && ((_a = this.positionCache) === null || _a === void 0 ? void 0 : _a.fits(group, node, link))) {
-                // evaluate only when positionCache: true or 'fixed', and when the stored position cache matches a pair of given
-                // data and pop, and when it holds a position for every rendered element
+                // evaluate only when positionCache: true or 'fixed', and when the stored position cache matches a set of given
+                // data, pop and layout inputs, and when it holds a position for every rendered element
                 _group__WEBPACK_IMPORTED_MODULE_4__.Group.setPosition(group, this.positionCache.group);
                 _node__WEBPACK_IMPORTED_MODULE_7__.Node.setPosition(node, this.positionCache.node);
                 _link__WEBPACK_IMPORTED_MODULE_5__.Link.setPosition(link, this.positionCache.link);
             }
             else {
-                const nodeCallback = this.options.positionHint.nodeCallback;
-                if (nodeCallback) {
-                    _node__WEBPACK_IMPORTED_MODULE_7__.Node.setPosition(node, node.data().map((d) => nodeCallback(d)));
+                if (positionHint) {
+                    _node__WEBPACK_IMPORTED_MODULE_7__.Node.setPosition(node, positionHint);
+                }
+                if (orderedGroups.length > 0) {
+                    this.preorderGroups(orderedGroups);
+                }
+                if (positionHint || orderedGroups.length > 0) {
                     this.cola.start(); // update internal positions of objects before ticks forward
                 }
                 this.ticksForward();
-                this.positionCache = new _position_cache__WEBPACK_IMPORTED_MODULE_9__.PositionCache(data, this.options.groupPattern);
+                this.positionCache = new _position_cache__WEBPACK_IMPORTED_MODULE_9__.PositionCache(data, this.options.groupPattern, layoutInputs);
                 this.savePosition(group, node, link);
             }
             this.hideLoadMessage();
@@ -2732,6 +2757,10 @@ class DiagramBase {
             DiagramBase.freeze(node);
             const nodeTooltip = _node_tooltip__WEBPACK_IMPORTED_MODULE_8__.NodeTooltip.render(tooltipLayer, nodeTooltips);
             const linkTooltip = _link_tooltip__WEBPACK_IMPORTED_MODULE_6__.LinkTooltip.render(tooltipLayer, linkTooltips);
+            // a transform given by attr() before the rendering wins over fit
+            if (this.options.fit && !this.svg.attr("transform")) {
+                this.fit();
+            }
             // this is an experimental option
             if (this.options.positionCache === "fixed") {
                 this.cola.on("end", () => {
@@ -2796,10 +2825,10 @@ class DiagramBase {
         };
         this.cola.on("tick", this.tickCallback);
     }
-    ticksForward(count) {
-        count = count || this.options.maxTicks;
-        for (let i = 0; i < count; i++)
+    ticksForward(count = this.options.ticks) {
+        for (let i = 0; i < count; i++) {
             this.cola.tick();
+        }
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     zoomCallback(container) {
@@ -2816,41 +2845,123 @@ class DiagramBase {
     displayLoadMessage() {
         this.indicator = this.svg
             .append("text")
-            .attr("x", this.options.width / 2)
-            .attr("y", this.options.height / 2)
+            .attr("x", this.options.size.x / 2)
+            .attr("y", this.options.size.y / 2)
             .attr("dy", ".35em")
             .style("text-anchor", "middle")
             .text("Simulating. Just a moment ...");
     }
     hideLoadMessage() {
-        if (this.indicator)
+        if (this.indicator) {
             this.indicator.remove();
+        }
     }
     showMessage(message) {
-        if (this.indicator)
+        if (this.indicator) {
             this.indicator.text(message);
+        }
     }
     saveInitialTranslate() {
         const transform = d3__WEBPACK_IMPORTED_MODULE_1__.transform(this.svg.attr("transform")); // FIXME: this is valid only for d3.js v3
         this.initialScale = transform.scale[0]; // assuming ky = kx
         this.initialTranslate = transform.translate;
     }
+    // Center the diagram, and scale it down to show the whole diagram in the svg. A small diagram keeps its size.
+    fit() {
+        const { x: width, y: height } = this.options.size;
+        const boxes = ["#groups", "#nodes"]
+            .map((selector) => this.svg.select(selector).node().getBBox())
+            .filter((box) => box.width > 0 && box.height > 0);
+        if (boxes.length === 0) {
+            return;
+        }
+        const left = Math.min(...boxes.map((box) => box.x));
+        const top = Math.min(...boxes.map((box) => box.y));
+        const right = Math.max(...boxes.map((box) => box.x + box.width));
+        const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+        // never enlarge the diagram
+        const padding = 20;
+        const scale = Math.min(1, (width - 2 * padding) / (right - left), (height - 2 * padding) / (bottom - top));
+        const x = width / 2 - (scale * (left + right)) / 2;
+        const y = height / 2 - (scale * (top + bottom)) / 2;
+        this.attr("transform", `translate(${x}, ${y}) scale(${scale})`);
+    }
     savePosition(group, node, link) {
         var _a;
         (_a = this.positionCache) === null || _a === void 0 ? void 0 : _a.save(group, node, link);
     }
+    // Options and their results that change the calculated positions. The position cache misses when one of them changes.
+    layoutInputs(links, positionHint) {
+        return {
+            size: this.options.size,
+            nodeSize: this.options.nodeSize,
+            nodeMargin: this.options.nodeMargin,
+            groupPadding: this.options.groupPadding,
+            initialTicks: this.options.initialTicks,
+            ticks: this.options.ticks,
+            positionHint,
+            positionConstraints: this.cola.constraints(),
+            distance: links.map((l) => this.cola.getLinkLength(l)),
+        };
+    }
+    // Give the constraints to WebCola. orderedGroups holds the groups of constraints with ordered: true in their order.
     applyConstraints(constraints, nodes) {
+        var _a;
         const colaConstraints = [];
+        const orderedGroups = [];
+        // the last ordered group on each axis
+        const last = {};
         for (const constraint of constraints) {
+            const { axis } = constraint;
             for (const ns of constraint.nodesCallback(nodes)) {
+                // webcola throws on an alignment without nodes
+                if (ns.length === 0) {
+                    continue;
+                }
                 colaConstraints.push({
                     type: "alignment",
-                    axis: constraint.axis,
+                    axis,
                     offsets: ns.map((n) => ({ node: n.id, offset: 0 })),
                 });
+                if (!constraint.ordered) {
+                    continue;
+                }
+                // Place this group after the previous ordered group on the same axis by a WebCola separation between the first
+                // nodes of the two groups. The WebCola alignment above keeps the other nodes of this group with the first node.
+                const gap = ((_a = constraint.gap) !== null && _a !== void 0 ? _a : 0) +
+                    // node width or height
+                    (this.options.nodeSize[axis] + 2 * this.options.nodeMargin[axis]);
+                const previous = last[axis];
+                if (previous) {
+                    colaConstraints.push({
+                        type: "separation",
+                        axis,
+                        left: previous.nodes[0].id,
+                        right: ns[0].id,
+                        gap,
+                    });
+                }
+                last[axis] = { axis, gap, nodes: ns };
+                orderedGroups.push(last[axis]);
             }
         }
         this.cola.constraints(colaConstraints);
+        return { orderedGroups };
+    }
+    // Move each ordered group to start after the previous group on the same axis. WebCola keeps the order of overlapping
+    // nodes from their start positions, and does not satisfy a separation against that order.
+    preorderGroups(groups) {
+        var _a;
+        const end = {};
+        for (const { axis, gap, nodes } of groups) {
+            // topmost node of a group on axis "y", or leftmost node of a group on axis "x"
+            const start = Math.min(...nodes.map((n) => n[axis]));
+            const shift = Math.max(0, ((_a = end[axis]) !== null && _a !== void 0 ? _a : -Infinity) + gap - start);
+            for (const n of nodes) {
+                n[axis] += shift;
+            }
+            end[axis] = Math.max(...nodes.map((n) => n[axis]));
+        }
     }
     removeConstraints() {
         this.cola.constraints([]);

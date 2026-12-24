@@ -12,17 +12,17 @@ return /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "./src/meta_data.ts"
-/*!**************************!*\
-  !*** ./src/meta_data.ts ***!
-  \**************************/
+/***/ "./src/metadata.ts"
+/*!*************************!*\
+  !*** ./src/metadata.ts ***!
+  \*************************/
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   MetaData: () => (/* binding */ MetaData)
+/* harmony export */   Metadata: () => (/* binding */ Metadata)
 /* harmony export */ });
-class MetaData {
+class Metadata {
     constructor(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     data, extraKey) {
@@ -33,24 +33,27 @@ class MetaData {
         return this.slice(keys).filter((k) => typeof k.value === "string");
     }
     slice(keys) {
-        if (!this.data)
+        if (!this.data) {
             return [];
+        }
         return this.extraKey ? this.sliceWithExtraKey(keys) : this.sliceWithoutExtraKey(keys);
     }
     sliceWithExtraKey(keys) {
         const data = [];
         const extraKey = this.extraKey;
         for (const k of keys) {
-            if (this.data[k] && this.data[k][extraKey])
+            if (this.data[k] && this.data[k][extraKey]) {
                 data.push({ class: k, value: this.data[k][extraKey] });
+            }
         }
         return data;
     }
     sliceWithoutExtraKey(keys) {
         const data = [];
         for (const k of keys) {
-            if (this.data[k])
+            if (this.data[k]) {
                 data.push({ class: k, value: this.data[k] });
+            }
         }
         return data;
     }
@@ -70,8 +73,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   Node: () => (/* binding */ Node)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _meta_data__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./meta_data */ "./src/meta_data.ts");
+/* harmony import */ var _metadata__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./metadata */ "./src/metadata.ts");
 /* harmony import */ var _util__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./util */ "./src/util.ts");
 
 
@@ -83,40 +85,43 @@ class NodeBase {
         this.name = data.name;
         this.group = typeof data.group === "string" ? [data.group] : data.group || [];
         this.icon = data.icon;
-        this.metaList = new _meta_data__WEBPACK_IMPORTED_MODULE_1__.MetaData(data.meta).get(options.metaKeys);
+        this.metaList = new _metadata__WEBPACK_IMPORTED_MODULE_1__.Metadata(data.meta).get(options.metaKeys);
         this.meta = data.meta;
         this.extraClass = data.class || "";
-        this.width = options.width || 60;
-        this.height = options.height || 40;
+        // the margin enlarges the box for the layout, and keeps the drawn rect at the same size
+        this.margin = options.margin;
+        this.width = options.width + 2 * this.margin.x;
+        this.height = options.height + 2 * this.margin.y;
         this.padding = 3;
         this.tspanOffset = "1.1em";
         this.register(id);
     }
     register(id) {
-        Node.all = Node.all || {};
+        Node.all || (Node.all = {});
         Node.all[this.name] = id;
     }
     transform() {
-        const x = this.x - this.width / 2 + this.padding;
-        const y = this.y - this.height / 2 + this.padding;
+        const x = this.x - this.width / 2 + this.padding + this.margin.x;
+        const y = this.y - this.height / 2 + this.padding + this.margin.y;
         return `translate(${x}, ${y})`;
     }
-    nodeWidth() {
-        return this.width - 2 * this.padding;
+    rectWidth() {
+        return this.width - 2 * (this.padding + this.margin.x);
     }
-    nodeHeight() {
-        return this.height - 2 * this.padding;
+    rectHeight() {
+        return this.height - 2 * (this.padding + this.margin.y);
     }
     xForText() {
-        return this.nodeWidth() / 2;
+        return this.rectWidth() / 2;
     }
     yForText() {
-        // svg ignores padding for some reason
-        return this.height / 2;
+        // put the baseline 3px below the center of the rect
+        return this.rectHeight() / 2 + 3;
     }
     static idByName(name) {
-        if (!Node.all || Node.all[name] === undefined)
+        if (!Node.all || Node.all[name] === undefined) {
             throw `Unknown node "${name}"`;
+        }
         return Node.all[name];
     }
     nodeId() {
@@ -133,10 +138,12 @@ class NodeBase {
             .attr("name", (d) => d.name)
             .attr("transform", (d) => d.transform());
         node.each(function (d) {
-            if (d.icon)
+            if (d.icon) {
                 Node.appendImage(this);
-            else
+            }
+            else {
                 Node.appendRect(this);
+            }
             Node.appendText(this);
         });
         return node;
@@ -173,15 +180,15 @@ class NodeBase {
             .attr("class", (d) => `node image ${(0,_util__WEBPACK_IMPORTED_MODULE_2__.classify)(d.name)} ${d.extraClass}`)
             .append("image")
             .attr("xlink:href", (d) => d.icon)
-            .attr("width", (d) => d.nodeWidth())
-            .attr("height", (d) => d.nodeHeight());
+            .attr("width", (d) => d.rectWidth())
+            .attr("height", (d) => d.rectHeight());
     }
     static appendRect(container) {
         d3__WEBPACK_IMPORTED_MODULE_0__.select(container)
             .attr("class", (d) => `node rect ${(0,_util__WEBPACK_IMPORTED_MODULE_2__.classify)(d.name)} ${d.extraClass}`)
             .append("rect")
-            .attr("width", (d) => d.nodeWidth())
-            .attr("height", (d) => d.nodeHeight())
+            .attr("width", (d) => d.rectWidth())
+            .attr("height", (d) => d.rectHeight())
             .attr("rx", 5)
             .attr("ry", 5)
             // every node passes the same key, which gives every node the same color
@@ -240,7 +247,7 @@ const Pluggable = (Base) => {
             }
         }
         static registerConstructor(func) {
-            Node.pluginConstructors.push(func);
+            this.pluginConstructors.push(func);
         }
     }
     Node.pluginConstructors = [];
@@ -249,7 +256,7 @@ const Pluggable = (Base) => {
 // Call Pluggable at last as constructor may call methods defined in other classes
 class Node extends Pluggable(EventableNode) {
 }
-
+;
 
 
 /***/ },
@@ -262,10 +269,14 @@ class Node extends Pluggable(EventableNode) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   classify: () => (/* binding */ classify)
+/* harmony export */   classify: () => (/* binding */ classify),
+/* harmony export */   xy: () => (/* binding */ xy)
 /* harmony export */ });
 function classify(string) {
     return string.replace(" ", "-").toLowerCase();
+}
+function xy(value) {
+    return typeof value === "number" ? { x: value, y: value } : { x: value === null || value === void 0 ? void 0 : value.x, y: value === null || value === void 0 ? void 0 : value.y };
 }
 
 
@@ -314,16 +325,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE_d3__;
 /******/ 	}
 /******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	// getDefaultExport function for compatibility with non-harmony modules
-/******/ 	__webpack_require__.n = (module) => {
-/******/ 		const getter = module && module.__esModule ?
-/******/ 			() => (module['default']) :
-/******/ 			() => (module);
-/******/ 		__webpack_require__.d(getter, { a: getter });
-/******/ 		return getter;
-/******/ 	};
-/******/ 	
 /******/ 	/* webpack/runtime/define property getters */
 /******/ 	// define getter/value functions for harmony exports
 /******/ 	__webpack_require__.d = (exports, definition) => {
@@ -340,8 +341,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE_d3__;
 /******/ 	/* webpack/runtime/make namespace object */
 /******/ 	// define __esModule on exports
 /******/ 	__webpack_require__.r = (exports) => {
-/******/ 		Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-/******/ 		Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 		Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } });
 /******/ 	};
 /******/ 	
 /************************************************************************/
@@ -357,7 +357,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! d3 */ "d3");
-/* harmony import */ var d3__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(d3__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _src_node__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../src/node */ "./src/node.ts");
 /* harmony import */ var _src_util__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../src/util */ "./src/util.ts");
 var _a;
@@ -395,7 +394,7 @@ const RemovableNodePlugin = (_a = class RemovableNodePlugin {
                     _a.configureRemovableNode(element);
                 });
             });
-            _a.configureRemovableNodes();
+            this.configureRemovableNodes();
             // copy methods
             const nodeProto = nodeClass.prototype;
             nodeProto.toggleSelected = RemovableNode.prototype.toggleSelected;
@@ -408,12 +407,12 @@ const RemovableNodePlugin = (_a = class RemovableNodePlugin {
         static configureRemovableNodes() {
             d3__WEBPACK_IMPORTED_MODULE_0__.select("body").on("keydown", () => {
                 switch (d3__WEBPACK_IMPORTED_MODULE_0__.event.key) {
-                    case _a.showKey: {
-                        _a.show();
+                    case this.showKey: {
+                        this.show();
                         break;
                     }
-                    case _a.hideKey: {
-                        _a.hide();
+                    case this.hideKey: {
+                        this.hide();
                     }
                 }
             });
@@ -444,14 +443,14 @@ const RemovableNodePlugin = (_a = class RemovableNodePlugin {
                 d.reset();
                 _a.applyColor(this);
             });
-            _a.showLinks();
+            this.showLinks();
         }
         static hide() {
             d3__WEBPACK_IMPORTED_MODULE_0__.selectAll(".node").style("display", (d) => {
                 if (d.selected) {
                     // hide connected elements
-                    _a.hideLinks(d.name);
-                    _a.hideToolTips(d.name);
+                    this.hideLinks(d.name);
+                    this.hideToolTips(d.name);
                     return "none";
                 }
                 return "inline";
