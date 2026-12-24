@@ -68,21 +68,21 @@ class NodeBase {
     return `translate(${x}, ${y})`;
   }
 
-  private nodeWidth() {
+  private rectWidth() {
     return this.width - 2 * (this.padding + this.margin.x);
   }
 
-  private nodeHeight() {
+  private rectHeight() {
     return this.height - 2 * (this.padding + this.margin.y);
   }
 
   private xForText() {
-    return this.nodeWidth() / 2;
+    return this.rectWidth() / 2;
   }
 
   private yForText() {
     // put the baseline 3px below the center of the rect
-    return this.nodeHeight() / 2 + 3;
+    return this.rectHeight() / 2 + 3;
   }
 
   static idByName(name: string) {
@@ -155,16 +155,16 @@ class NodeBase {
       .attr("class", (d) => `node image ${classify(d.name)} ${d.extraClass}`)
       .append("image")
       .attr("xlink:href", (d) => d.icon)
-      .attr("width", (d) => d.nodeWidth())
-      .attr("height", (d) => d.nodeHeight());
+      .attr("width", (d) => d.rectWidth())
+      .attr("height", (d) => d.rectHeight());
   }
 
   private static appendRect(container: SVGGElement) {
     (d3.select(container) as d3.Selection<Node>)
       .attr("class", (d) => `node rect ${classify(d.name)} ${d.extraClass}`)
       .append("rect")
-      .attr("width", (d) => d.nodeWidth())
-      .attr("height", (d) => d.nodeHeight())
+      .attr("width", (d) => d.rectWidth())
+      .attr("height", (d) => d.rectHeight())
       .attr("rx", 5)
       .attr("ry", 5)
       // every node passes the same key, which gives every node the same color
