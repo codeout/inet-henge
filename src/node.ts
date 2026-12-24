@@ -6,9 +6,12 @@ import type { NodePosition } from "./position_cache";
 import type { Color, NodeDataType } from "./types/inet-henge";
 import { classify } from "./util";
 
+export type NodeMargin = number | { x: number; y: number };
+
 export type NodeOptions = {
   width: number;
   height: number;
+  margin: NodeMargin;
   metaKeys: string[];
   color: Color;
   tooltip: boolean;
@@ -30,6 +33,7 @@ class NodeBase {
   private extraClass: string;
   private width: number;
   private height: number;
+  private margin: { x: number; y: number };
   private padding: number;
   private tspanOffset: string;
 
@@ -45,8 +49,11 @@ class NodeBase {
     this.meta = data.meta;
     this.extraClass = data.class || "";
 
-    this.width = options.width || 60;
-    this.height = options.height || 40;
+    // the margin enlarges the box for the layout, and keeps the drawn rect at the same size
+    const margin = options.margin;
+    this.margin = typeof margin === "number" ? { x: margin, y: margin } : { x: margin?.x || 0, y: margin?.y || 0 };
+    this.width = (options.width || 60) + 2 * this.margin.x;
+    this.height = (options.height || 40) + 2 * this.margin.y;
     this.padding = 3;
     this.tspanOffset = "1.1em";
 
@@ -59,17 +66,17 @@ class NodeBase {
   }
 
   transform() {
-    const x = this.x - this.width / 2 + this.padding;
-    const y = this.y - this.height / 2 + this.padding;
+    const x = this.x - this.width / 2 + this.padding + this.margin.x;
+    const y = this.y - this.height / 2 + this.padding + this.margin.y;
     return `translate(${x}, ${y})`;
   }
 
   private nodeWidth() {
-    return this.width - 2 * this.padding;
+    return this.width - 2 * (this.padding + this.margin.x);
   }
 
   private nodeHeight() {
-    return this.height - 2 * this.padding;
+    return this.height - 2 * (this.padding + this.margin.y);
   }
 
   private xForText() {

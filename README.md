@@ -231,6 +231,18 @@ const diagram = new Diagram("#diagram", "data.json", { nodeWidth: 120, nodeHeigh
 
 Width `60` and heigh `40` (px) by default.
 
+### Node Margin
+
+You can add space around each node without changing the node size:
+
+```js
+const diagram = new Diagram("#diagram", "data.json", { nodeMargin: 15 });
+// or set each axis
+const diagram = new Diagram("#diagram", "data.json", { nodeMargin: { x: 15, y: 0 } });
+```
+
+The layout keeps nodes at least `2 * x` (px) apart horizontally and `2 * y` (px) vertically, which helps long node names not to overlap. A number sets both. `0` by default.
+
 ### Link Width
 
 You can use `linkWidth()` API to customize link widths. The argument should be a function which calculates metadata and returns value for `stroke-width` of SVG.

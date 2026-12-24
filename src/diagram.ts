@@ -9,7 +9,7 @@ import { Group } from "./group";
 import type { LinkWidthFunction } from "./link";
 import { Link } from "./link";
 import { LinkTooltip } from "./link_tooltip";
-import type { NodeOptions } from "./node";
+import type { NodeMargin, NodeOptions } from "./node";
 import { Node } from "./node";
 import { NodeTooltip } from "./node_tooltip";
 import type { PluginClass } from "./plugin";
@@ -31,6 +31,7 @@ type DiagramOptionType = {
   height: number;
   nodeWidth: number;
   nodeHeight: number;
+  nodeMargin: NodeMargin;
   groupPadding: number;
   initialTicks: number;
   ticks: number;
@@ -165,6 +166,7 @@ class DiagramBase {
               new Node(n, i, {
                 width: this.options.nodeWidth,
                 height: this.options.nodeHeight,
+                margin: this.options.nodeMargin,
                 metaKeys: this.options.meta,
                 color: this.options.color,
                 tooltip: !!this.options.tooltip,
