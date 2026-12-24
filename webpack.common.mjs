@@ -7,7 +7,7 @@ const banner = `
  * inet-henge  v${pkg.version}
  * @author ${pkg.author.name}
  * @license ${pkg.license}
- * Copyright (c) 2016-2024 Shintaro Kojima
+ * Copyright (c) 2016-2026 Shintaro Kojima
  */
 `;
 
