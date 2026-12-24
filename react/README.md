@@ -29,33 +29,35 @@ component.
 
 ## Sizing
 
-Without `width` and `height` the component measures its own container once, when it mounts. The container fills its
-parent unless `style` says otherwise. The diagram therefore takes the size of the parent. Give the parent a height. An
-element with no height measures zero, and inet-henge falls back to its own default.
+Without `size` the component measures its own container once, when it mounts. The container fills its parent unless
+`style` says otherwise. The diagram therefore takes the size of the parent. Give the parent a height. An element with no
+height measures zero, and inet-henge falls back to its own default.
 
-Pass `width` and `height` to size the diagram yourself. The component does not follow later resizes.
+Pass `size` to size the diagram yourself. The component does not follow later resizes. An axis left out of `size`, such
+as `y` in `{ x: 800 }`, takes the default of inet-henge, not the size of the container.
 
 ## Props
 
-| Prop                     | Type                         | Description                                                |
-| ------------------------ | ---------------------------- | ---------------------------------------------------------- |
-| `data`                   | `string \| { nodes, links }` | URL to fetch, or the data itself                           |
-| `meta`                   | `string[]`                   | Metadata keys to render as labels                          |
-| `transform`              | `string`                     | Initial position and scale, such as `"scale(0.5)"`         |
-| `width` `height`         | `number`                     | Diagram size in px, measured from the container if omitted |
-| `nodeWidth` `nodeHeight` | `number`                     | Node size in px                                            |
-| `groupPadding`           | `number`                     | Padding around groups                                      |
-| `initialTicks` `ticks`   | `number`                     | Layout iterations                                          |
-| `positionCache`          | `boolean \| "fixed"`         | Remember node positions in localStorage                    |
-| `positionHint`           | `{ nodeCallback }`           | Initial position of each node                              |
-| `positionConstraints`    | `{ axis, nodesCallback }[]`  | Alignment constraints                                      |
-| `distance`               | `number \| (cola) => number` | Link distance                                              |
-| `bundle`                 | `boolean`                    | Draw tie marks over bundled links                          |
-| `pop`                    | `RegExp`                     | Group nodes by the matched part of their name              |
-| `tooltip`                | `"click" \| "hover"`         | What opens a tooltip                                       |
-| `href`                   | `(object, type) => string`   | Link target of a tooltip                                   |
-| `onRendered`             | `() => void`                 | Called once the diagram is drawn                           |
-| `className` `style`      |                              | Applied to the container                                   |
+| Prop                   | Type                         | Description                                                |
+| ---------------------- | ---------------------------- | ---------------------------------------------------------- |
+| `data`                 | `string \| { nodes, links }` | URL to fetch, or the data itself                           |
+| `meta`                 | `string[]`                   | Metadata keys to render as labels                          |
+| `transform`            | `string`                     | Initial position and scale, such as `"scale(0.5)"`         |
+| `size`                 | `number \| { x, y }`         | Diagram size in px, measured from the container if omitted |
+| `nodeSize`             | `number \| { x, y }`         | Node size in px                                            |
+| `nodeMargin`           | `number \| { x, y }`         | Space around each node in px                               |
+| `groupPadding`         | `number`                     | Padding around groups                                      |
+| `initialTicks` `ticks` | `number`                     | Layout iterations                                          |
+| `positionCache`        | `boolean \| "fixed"`         | Remember node positions in localStorage                    |
+| `positionHint`         | `{ nodeCallback }`           | Initial position of each node                              |
+| `positionConstraints`  | `{ axis, nodesCallback }[]`  | Alignment constraints                                      |
+| `distance`             | `number \| (cola) => number` | Link distance                                              |
+| `bundle`               | `boolean`                    | Draw tie marks over bundled links                          |
+| `pop`                  | `RegExp`                     | Group nodes by the matched part of their name              |
+| `tooltip`              | `"click" \| "hover"`         | What opens a tooltip                                       |
+| `href`                 | `(object, type) => string`   | Link target of a tooltip                                   |
+| `onRendered`           | `() => void`                 | Called once the diagram is drawn                           |
+| `className` `style`    |                              | Applied to the container                                   |
 
 Every prop but `transform`, `onRendered`, `className` and `style` goes to the `Diagram` constructor.
 [The inet-henge README](https://github.com/codeout/inet-henge#usage) describes what each one does.

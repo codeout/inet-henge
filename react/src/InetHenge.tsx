@@ -60,10 +60,9 @@ export type DistanceOption = number | ((cola: any) => number);
 
 // core: the options object new Diagram() takes
 export type DiagramOptions = {
-  width?: number;
-  height?: number;
-  nodeWidth?: number;
-  nodeHeight?: number;
+  size?: number | { x?: number; y?: number };
+  nodeSize?: number | { x?: number; y?: number };
+  nodeMargin?: number | { x?: number; y?: number };
   groupPadding?: number;
   initialTicks?: number;
   ticks?: number;
@@ -75,6 +74,12 @@ export type DiagramOptions = {
   pop?: RegExp;
   tooltip?: string;
   href?: HrefFunction;
+
+  // Kept for backward compatibility. Diagram ignores them when size or nodeSize is given.
+  width?: number;
+  height?: number;
+  nodeWidth?: number;
+  nodeHeight?: number;
 };
 
 // core: passed on its own, outside the options object
@@ -112,7 +117,8 @@ export function InetHenge({ data, meta, transform, onRendered, className, style,
   );
 
   useEffect(() => {
-    // width and height size the svg and the layout. Fall back to the container, which fills its parent.
+    // Diagram sizes the svg and the layout from size, or from width and height without size. Fall back to the
+    // container, which fills its parent.
     const diagram = new Diagram(`#${id}`, data, {
       ...options,
       width: options.width ?? (container.current?.clientWidth || undefined),

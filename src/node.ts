@@ -6,15 +6,16 @@ import type { NodePosition } from "./position_cache";
 import type { Color, NodeDataType } from "./types/inet-henge";
 import { classify } from "./util";
 
-export type Constructor = (data: NodeDataType, id: number, options: NodeOptions) => void;
-
 export type NodeOptions = {
   width: number;
   height: number;
+  margin: { x: number; y: number };
   metaKeys: string[];
   color: Color;
   tooltip: boolean;
 };
+
+export type Constructor = (data: NodeDataType, id: number, options: NodeOptions) => void;
 
 class NodeBase {
   private static all: Record<string, number> | null;
@@ -30,6 +31,7 @@ class NodeBase {
   private extraClass: string;
   private width: number;
   private height: number;
+  private margin: { x: number; y: number };
   private padding: number;
   private tspanOffset: string;
 
@@ -45,8 +47,10 @@ class NodeBase {
     this.meta = data.meta;
     this.extraClass = data.class || "";
 
-    this.width = options.width || 60;
-    this.height = options.height || 40;
+    // the margin enlarges the box for the layout, and keeps the drawn rect at the same size
+    this.margin = options.margin;
+    this.width = options.width + 2 * this.margin.x;
+    this.height = options.height + 2 * this.margin.y;
     this.padding = 3;
     this.tspanOffset = "1.1em";
 
@@ -59,30 +63,32 @@ class NodeBase {
   }
 
   transform() {
-    const x = this.x - this.width / 2 + this.padding;
-    const y = this.y - this.height / 2 + this.padding;
+    const x = this.x - this.width / 2 + this.padding + this.margin.x;
+    const y = this.y - this.height / 2 + this.padding + this.margin.y;
     return `translate(${x}, ${y})`;
   }
 
-  private nodeWidth() {
-    return this.width - 2 * this.padding;
+  private rectWidth() {
+    return this.width - 2 * (this.padding + this.margin.x);
   }
 
-  private nodeHeight() {
-    return this.height - 2 * this.padding;
+  private rectHeight() {
+    return this.height - 2 * (this.padding + this.margin.y);
   }
 
   private xForText() {
-    return this.nodeWidth() / 2;
+    return this.rectWidth() / 2;
   }
 
   private yForText() {
-    // svg ignores padding for some reason
-    return this.height / 2;
+    // put the baseline 3px below the center of the rect
+    return this.rectHeight() / 2 + 3;
   }
 
   static idByName(name: string) {
-    if (!Node.all || Node.all[name] === undefined) throw `Unknown node "${name}"`;
+    if (!Node.all || Node.all[name] === undefined) {
+      throw `Unknown node "${name}"`;
+    }
     return Node.all[name];
   }
 
@@ -102,8 +108,11 @@ class NodeBase {
       .attr("transform", (d) => d.transform());
 
     node.each(function (this: SVGGElement, d) {
-      if (d.icon) Node.appendImage(this);
-      else Node.appendRect(this);
+      if (d.icon) {
+        Node.appendImage(this);
+      } else {
+        Node.appendRect(this);
+      }
 
       Node.appendText(this);
     });
@@ -146,16 +155,16 @@ class NodeBase {
       .attr("class", (d) => `node image ${classify(d.name)} ${d.extraClass}`)
       .append("image")
       .attr("xlink:href", (d) => d.icon)
-      .attr("width", (d) => d.nodeWidth())
-      .attr("height", (d) => d.nodeHeight());
+      .attr("width", (d) => d.rectWidth())
+      .attr("height", (d) => d.rectHeight());
   }
 
   private static appendRect(container: SVGGElement) {
     (d3.select(container) as d3.Selection<Node>)
       .attr("class", (d) => `node rect ${classify(d.name)} ${d.extraClass}`)
       .append("rect")
-      .attr("width", (d) => d.nodeWidth())
-      .attr("height", (d) => d.nodeHeight())
+      .attr("width", (d) => d.rectWidth())
+      .attr("height", (d) => d.rectHeight())
       .attr("rx", 5)
       .attr("ry", 5)
       // every node passes the same key, which gives every node the same color

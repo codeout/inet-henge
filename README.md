@@ -224,12 +224,24 @@ new Diagram("#diagram", "index.json").init("bandwidth", "intf-name");
 You can change node width and height:
 
 ```js
-const diagram = new Diagram("#diagram", "data.json", { nodeWidth: 120, nodeHeight: 30 });
+const diagram = new Diagram("#diagram", "data.json", { nodeSize: { x: 120, y: 30 } });
 ```
 
 ![Node Size](https://raw.githubusercontent.com/codeout/inet-henge/main/example/images/node_size.png)
 
-Width `60` and heigh `40` (px) by default.
+Width `60` and height `40` (px) by default. A number such as `nodeSize: 50` sets both. An axis left out of the object, such as `y` in `nodeSize: { x: 120 }`, takes the default.
+
+### Node Margin
+
+You can add space around each node without changing the node size:
+
+```js
+const diagram = new Diagram("#diagram", "data.json", { nodeMargin: 15 });
+// or set each axis
+const diagram = new Diagram("#diagram", "data.json", { nodeMargin: { x: 15 } });
+```
+
+The layout keeps nodes at least `2 * x` (px) apart horizontally and `2 * y` (px) vertically, which helps long node names not to overlap. A number sets both. An axis left out of the object takes the default `0`.
 
 ### Link Width
 
@@ -310,7 +322,7 @@ const diagram = new Diagram("#diagram", "data.json", { positionCache: false });
 You can change svg's viewport size:
 
 ```js
-const diagram = new Diagram("#diagram", "data.json", { width: 1200, height: 600 });
+const diagram = new Diagram("#diagram", "data.json", { size: { x: 1200, y: 600 } });
 ```
 
 This will generate:
@@ -318,6 +330,8 @@ This will generate:
 ```html
 <svg width="1200" height="600">
 ```
+
+Width `960` and height `600` (px) by default. A number such as `size: 800` sets both. An axis left out of the object takes the default.
 
 ### Style
 

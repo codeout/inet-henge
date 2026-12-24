@@ -57,7 +57,9 @@ export class GroupBase {
       }
 
       // Node type based group
-      for (const name of node.group) register(name, node, String(result));
+      for (const name of node.group) {
+        register(name, node, String(result));
+      }
     }
 
     return Object.values(groups);

@@ -6,21 +6,31 @@
 
 function unionCount(a, b) {
   var u = {};
-  for (var i in a) u[i] = {};
-  for (var i in b) u[i] = {};
+  for (var i in a) {
+    u[i] = {};
+  }
+  for (var i in b) {
+    u[i] = {};
+  }
   return Object.keys(u).length;
 }
 
 function intersectionCount(a, b) {
   var n = 0;
-  for (var i in a) if (typeof b[i] !== "undefined") ++n;
+  for (var i in a) {
+    if (typeof b[i] !== "undefined") {
+      ++n;
+    }
+  }
   return n;
 }
 
 function getNeighbours(links, la) {
   var neighbours = {};
   var addNeighbours = function (u, v) {
-    if (typeof neighbours[u] === "undefined") neighbours[u] = {};
+    if (typeof neighbours[u] === "undefined") {
+      neighbours[u] = {};
+    }
     neighbours[u][v] = {};
   };
   links.forEach(function (e) {

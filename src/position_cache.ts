@@ -140,10 +140,14 @@ export class PositionCache {
 
   static load(data: InetHengeDataType, pop: RegExp | undefined) {
     const cache = this.get();
-    if (!cache) return;
+    if (!cache) {
+      return;
+    }
 
     const position = new PositionCache(data, pop, cache.md5);
-    if (!position.match(data, pop)) return;
+    if (!position.match(data, pop)) {
+      return;
+    }
 
     // if data and pop match saved md5
     position.group = cache.group;

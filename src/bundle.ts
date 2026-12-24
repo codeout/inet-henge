@@ -32,7 +32,9 @@ export class Bundle {
     this.groups = {};
 
     for (const l of links) {
-      if (!l.bundle) continue;
+      if (!l.bundle) {
+        continue;
+      }
 
       const key = this.groupKey(l);
       (this.groups[key] ||= []).push(l.id);
@@ -79,14 +81,24 @@ export class Bundle {
   // sort by bundle with preserving order
   static sortByBundle(links: LinkDataType[]) {
     return [...links].sort((a, b) => {
-      if (a.bundle && !b.bundle) return -1;
-      if (!a.bundle && b.bundle) return 1;
-      if (!a.bundle || !b.bundle) return 0;
+      if (a.bundle && !b.bundle) {
+        return -1;
+      }
+      if (!a.bundle && b.bundle) {
+        return 1;
+      }
+      if (!a.bundle || !b.bundle) {
+        return 0;
+      }
 
       const as = a.bundle.toString();
       const bs = b.bundle.toString();
-      if (as < bs) return -1;
-      if (as > bs) return 1;
+      if (as < bs) {
+        return -1;
+      }
+      if (as > bs) {
+        return 1;
+      }
       return 0;
     });
   }

@@ -17,38 +17,59 @@ import type { NodePosition } from "./position_cache";
 import { PositionCache } from "./position_cache";
 import type { Color, HrefFunction, InetHengeDataType } from "./types/inet-henge";
 import type { WebColaConstraint } from "./types/webcola";
+import { xy } from "./util";
 
 type PositionHint = {
   nodeCallback?: (node: Node) => NodePosition;
 };
+
 type PositionConstraint = {
   axis: "x" | "y";
   nodesCallback: (nodes: Node[]) => Node[][];
 };
+
 type DiagramOptionType = {
   // options publicly available
-  width: number;
-  height: number;
-  nodeWidth: number;
-  nodeHeight: number;
-  groupPadding: number;
-  initialTicks: number;
-  ticks: number;
-  positionCache: boolean | string;
-  positionHint: PositionHint;
-  positionConstraints: PositionConstraint[];
-  bundle: boolean;
-  pop: RegExp;
-  distance: LinkWidthFunction;
-  tooltip: string;
-  href: HrefFunction;
+  size?: number | { x?: number; y?: number };
+  nodeSize?: number | { x?: number; y?: number };
+  nodeMargin?: number | { x?: number; y?: number };
+  groupPadding?: number;
+  initialTicks?: number;
+  ticks?: number;
+  positionCache?: boolean | string;
+  positionHint?: PositionHint;
+  positionConstraints?: PositionConstraint[];
+  bundle?: boolean;
+  pop?: RegExp;
+  distance?: LinkWidthFunction;
+  tooltip?: string;
+  href?: HrefFunction;
+  color?: Color;
+};
+
+type DeprecatedDiagramOptionType = {
+  // Options publicly available for backward compatibility. Diagram ignores them when size or nodeSize is given.
+  width?: number;
+  height?: number;
+  nodeWidth?: number;
+  nodeHeight?: number;
+};
+
+// public options with defaults applied
+type InternalDiagramOptionType = Required<
+  Pick<
+    DiagramOptionType,
+    "initialTicks" | "ticks" | "positionCache" | "positionHint" | "positionConstraints" | "bundle" | "color"
+  >
+> & {
+  size: { x: number; y: number };
+  nodeSize: { x: number; y: number };
+  nodeMargin: { x: number; y: number };
 
   // internal options
   selector: string;
   urlOrData: string | InetHengeDataType;
   groupPattern: RegExp | undefined;
-  color: Color;
-  maxTicks: number;
 
   meta: string[];
 };
@@ -56,7 +77,7 @@ type DiagramOptionType = {
 class DiagramBase {
   public tickCallback!: () => void;
 
-  private options: DiagramOptionType;
+  private options: Omit<DiagramOptionType, keyof InternalDiagramOptionType> & InternalDiagramOptionType;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private readonly setDistance: (cola: any) => number;
   private getLinkWidth!: LinkWidthFunction;
@@ -73,25 +94,36 @@ class DiagramBase {
   private renderTimer?: ReturnType<typeof setTimeout>;
   private dataRequest?: d3.Xhr;
 
-  constructor(container: string, urlOrData: string | InetHengeDataType, options: DiagramOptionType) {
+  constructor(
+    container: string,
+    urlOrData: string | InetHengeDataType,
+    options: DiagramOptionType & DeprecatedDiagramOptionType,
+  ) {
     options ||= {} as DiagramOptionType;
-    this.options = Object.assign({}, options);
-    this.options.selector = container;
-    this.options.urlOrData = urlOrData;
-    this.options.groupPattern = options.pop;
-    this.options.width = options.width || 960;
-    this.options.height = options.height || 600;
-    this.options.positionHint = options.positionHint || {};
-    this.options.positionConstraints = options.positionConstraints || [];
+    const size = options.size === undefined ? { x: options.width, y: options.height } : xy(options.size);
+    const nodeSize =
+      options.nodeSize === undefined ? { x: options.nodeWidth, y: options.nodeHeight } : xy(options.nodeSize);
+    const nodeMargin = xy(options.nodeMargin);
 
-    this.options.color = options.color || d3.scale.category20();
-    this.options.initialTicks = options.initialTicks || 0;
-    this.options.maxTicks = options.ticks || 1000;
-    // true or 'fixed' (experimental) affects behavior
-    this.options.positionCache = "positionCache" in options ? options.positionCache : true;
-    // this is an experimental option
-    this.options.bundle = "bundle" in options ? options.bundle : false;
-    this.options.tooltip = options.tooltip;
+    this.options = {
+      ...options,
+      size: { x: size.x || 960, y: size.y || 600 },
+      nodeSize: { x: nodeSize.x || 60, y: nodeSize.y || 40 },
+      nodeMargin: { x: nodeMargin.x || 0, y: nodeMargin.y || 0 },
+      initialTicks: options.initialTicks || 0,
+      ticks: options.ticks || 1000,
+      positionCache: options.positionCache ?? true,
+      positionHint: options.positionHint || {},
+      positionConstraints: options.positionConstraints || [],
+      bundle: options.bundle ?? false,
+      color: options.color || d3.scale.category20(),
+
+      // internal options
+      selector: container,
+      urlOrData,
+      groupPattern: options.pop,
+      meta: [],
+    };
 
     this.setDistance = this.linkDistance(options.distance || 150);
     NodeTooltip.setHref(options.href);
@@ -129,7 +161,7 @@ class DiagramBase {
       .d3adaptor()
       .avoidOverlaps(true)
       .handleDisconnected(false)
-      .size([this.options.width, this.options.height]);
+      .size([this.options.size.x, this.options.size.y]);
   }
 
   initSvg() {
@@ -138,8 +170,8 @@ class DiagramBase {
     this.svgRoot = d3
       .select(this.options.selector)
       .append("svg")
-      .attr("width", this.options.width)
-      .attr("height", this.options.height);
+      .attr("width", this.options.size.x)
+      .attr("height", this.options.size.y);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const container: d3.Selection<any> = this.svgRoot
@@ -149,9 +181,9 @@ class DiagramBase {
 
     container
       .append("rect")
-      .attr("width", this.options.width * 10) // 10 is huge enough
-      .attr("height", this.options.height * 10)
-      .attr("transform", `translate(-${this.options.width * 5}, -${this.options.height * 5})`)
+      .attr("width", this.options.size.x * 10) // 10 is huge enough
+      .attr("height", this.options.size.y * 10)
+      .attr("transform", `translate(-${this.options.size.x * 5}, -${this.options.size.y * 5})`)
       .style("opacity", 0);
 
     return container;
@@ -163,8 +195,9 @@ class DiagramBase {
         ? data.nodes.map(
             (n, i) =>
               new Node(n, i, {
-                width: this.options.nodeWidth,
-                height: this.options.nodeHeight,
+                width: this.options.nodeSize.x,
+                height: this.options.nodeSize.y,
+                margin: this.options.nodeMargin,
                 metaKeys: this.options.meta,
                 color: this.options.color,
                 tooltip: !!this.options.tooltip,
@@ -355,8 +388,10 @@ class DiagramBase {
     this.cola.on("tick", this.tickCallback);
   }
 
-  private ticksForward(count = this.options.maxTicks) {
-    for (let i = 0; i < count; i++) this.cola.tick();
+  private ticksForward(count = this.options.ticks) {
+    for (let i = 0; i < count; i++) {
+      this.cola.tick();
+    }
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -378,19 +413,23 @@ class DiagramBase {
   private displayLoadMessage() {
     this.indicator = this.svg
       .append("text")
-      .attr("x", this.options.width / 2)
-      .attr("y", this.options.height / 2)
+      .attr("x", this.options.size.x / 2)
+      .attr("y", this.options.size.y / 2)
       .attr("dy", ".35em")
       .style("text-anchor", "middle")
       .text("Simulating. Just a moment ...");
   }
 
   private hideLoadMessage() {
-    if (this.indicator) this.indicator.remove();
+    if (this.indicator) {
+      this.indicator.remove();
+    }
   }
 
   private showMessage(message: string) {
-    if (this.indicator) this.indicator.text(message);
+    if (this.indicator) {
+      this.indicator.text(message);
+    }
   }
 
   private saveInitialTranslate() {

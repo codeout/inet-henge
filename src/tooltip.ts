@@ -14,7 +14,7 @@ export abstract class Tooltip {
   private visibility: string;
 
   constructor(
-    private eventType: string,
+    private eventType: string | undefined,
     options: TooltipOptions = {},
   ) {
     this.offsetX = options.offsetX === undefined ? 30 : options.offsetX;
@@ -82,8 +82,10 @@ export abstract class Tooltip {
     });
   }
 
-  static setHref(callback: HrefFunction) {
-    if (callback) this.href = callback;
+  static setHref(callback: HrefFunction | undefined) {
+    if (callback) {
+      this.href = callback;
+    }
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

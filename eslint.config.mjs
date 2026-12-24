@@ -96,6 +96,11 @@ export default defineConfig(
   reactHooks.configs.flat.recommended,
 
   prettierRecommended,
+  {
+    rules: {
+      curly: ["error", "all"], // eslint-config-prettier turns off curly, and "all" does not conflict with prettier
+    },
+  },
 
   unicorn.configs.recommended,
   {
@@ -104,7 +109,6 @@ export default defineConfig(
       "unicorn/consistent-class-member-order": "off",
       "unicorn/filename-case": "off",
       "unicorn/name-replacements": "off",
-      "unicorn/number-literal-case": "off", // conflicts with prettier
       "unicorn/no-array-reduce": "off",
       "unicorn/no-array-sort": "off", // toSorted() needs es2023, tsconfig targets es2017
       "unicorn/no-asterisk-prefix-in-documentation-comments": "off",
@@ -112,11 +116,13 @@ export default defineConfig(
       "unicorn/no-computed-property-existence-check": "off",
       "unicorn/no-nested-ternary": "off",
       "unicorn/no-null": "off",
+      "unicorn/number-literal-case": "off", // conflicts with prettier
       "unicorn/prefer-at": "off", // at() needs es2022, tsconfig targets es2017
       "unicorn/prefer-module": "off",
       "unicorn/prefer-node-protocol": "off",
       "unicorn/prefer-string-replace-all": "off", // replaceAll() needs es2021, above both tsconfig targets
       "unicorn/prefer-switch": "off",
+      "unicorn/single-line-block-comment-style": "off", // the multiline autofix expands /** */ without the leading " * " marker
     },
   },
 
