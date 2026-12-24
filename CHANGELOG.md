@@ -1,3 +1,20 @@
+## [1.6.0] - 2026-12-25
+
+### Added
+
+- `nodeMargin` option of `Diagram` to add space around each node for the layout without changing the drawn size of the node
+- `size` and `nodeSize` options of `Diagram`, which take a number or `{ x, y }`. They replace `width` and `height`, and `nodeWidth` and `nodeHeight`, which still work.
+- `ordered` and `gap` of `positionConstraints` to place the groups along the axis in the order they appear
+- `fit` option of `Diagram`, `true` by default, to center the diagram on the first render, and to scale it down when it is larger than the svg. `fit: false` keeps the view of older versions.
+
+### Fixed
+
+- `positionCache: undefined` disabled the position cache instead of using the default
+- The position cache was used after a layout option such as `positionHint`, `positionConstraints`, `nodeMargin` or `distance` changed, and the change had no effect. A cache saved by an older version is not used once.
+- An empty group returned by `nodesCallback` of `positionConstraints` stopped the rendering
+- Wheel and drag on an empty area did not zoom or pan the diagram after zooming out or panning far, where the transparent background did not reach
+
+
 ## [1.5.0] - 2026-09-23
 
 ### Added

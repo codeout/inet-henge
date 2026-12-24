@@ -1,3 +1,12 @@
+## [0.3.0] - 2026-12-25
+
+### Added
+
+- `nodeMargin`, `size` and `nodeSize` props, which need inet-henge 1.6.0. `size` and `nodeSize` take a number or `{ x, y }`, and replace `width` and `height`, and `nodeWidth` and `nodeHeight`, which still work.
+- `ordered` and `gap` in the type of `positionConstraints`
+- `fit` prop. The `transform` prop wins over `fit`.
+
+
 ## [0.2.0] - 2026-10-06
 
 ### Added
