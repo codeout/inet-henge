@@ -6,8 +6,6 @@ import type { NodePosition } from "./position_cache";
 import type { Color, NodeDataType } from "./types/inet-henge";
 import { classify } from "./util";
 
-export type Constructor = (data: NodeDataType, id: number, options: NodeOptions) => void;
-
 export type NodeOptions = {
   width: number;
   height: number;
@@ -15,6 +13,8 @@ export type NodeOptions = {
   color: Color;
   tooltip: boolean;
 };
+
+export type Constructor = (data: NodeDataType, id: number, options: NodeOptions) => void;
 
 class NodeBase {
   private static all: Record<string, number> | null;
