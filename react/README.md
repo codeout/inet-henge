@@ -44,6 +44,7 @@ Pass `width` and `height` to size the diagram yourself. The component does not f
 | `transform`              | `string`                     | Initial position and scale, such as `"scale(0.5)"`         |
 | `width` `height`         | `number`                     | Diagram size in px, measured from the container if omitted |
 | `nodeWidth` `nodeHeight` | `number`                     | Node size in px                                            |
+| `nodeMargin`             | `number \| { x, y }`         | Space around each node in px                               |
 | `groupPadding`           | `number`                     | Padding around groups                                      |
 | `initialTicks` `ticks`   | `number`                     | Layout iterations                                          |
 | `positionCache`          | `boolean \| "fixed"`         | Remember node positions in localStorage                    |

@@ -64,6 +64,7 @@ export type DiagramOptions = {
   height?: number;
   nodeWidth?: number;
   nodeHeight?: number;
+  nodeMargin?: number | { x: number; y: number };
   groupPadding?: number;
   initialTicks?: number;
   ticks?: number;
