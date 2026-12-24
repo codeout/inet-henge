@@ -21,35 +21,55 @@ import type { WebColaConstraint } from "./types/webcola";
 type PositionHint = {
   nodeCallback?: (node: Node) => NodePosition;
 };
+
 type PositionConstraint = {
   axis: "x" | "y";
   nodesCallback: (nodes: Node[]) => Node[][];
 };
+
 type DiagramOptionType = {
   // options publicly available
-  width: number;
-  height: number;
-  nodeWidth: number;
-  nodeHeight: number;
-  nodeMargin: NodeMargin;
-  groupPadding: number;
-  initialTicks: number;
-  ticks: number;
-  positionCache: boolean | string;
-  positionHint: PositionHint;
-  positionConstraints: PositionConstraint[];
-  bundle: boolean;
-  pop: RegExp;
-  distance: LinkWidthFunction;
-  tooltip: string;
-  href: HrefFunction;
+  width?: number;
+  height?: number;
+  nodeWidth?: number;
+  nodeHeight?: number;
+  nodeMargin?: NodeMargin;
+  groupPadding?: number;
+  initialTicks?: number;
+  ticks?: number;
+  positionCache?: boolean | string;
+  positionHint?: PositionHint;
+  positionConstraints?: PositionConstraint[];
+  bundle?: boolean;
+  pop?: RegExp;
+  distance?: LinkWidthFunction;
+  tooltip?: string;
+  href?: HrefFunction;
+  color?: Color;
+};
 
+// public options with defaults applied
+type InternalDiagramOptionType = Required<
+  Pick<
+    DiagramOptionType,
+    | "width"
+    | "height"
+    | "nodeWidth"
+    | "nodeHeight"
+    | "nodeMargin"
+    | "initialTicks"
+    | "ticks"
+    | "positionCache"
+    | "positionHint"
+    | "positionConstraints"
+    | "bundle"
+    | "color"
+  >
+> & {
   // internal options
   selector: string;
   urlOrData: string | InetHengeDataType;
   groupPattern: RegExp | undefined;
-  color: Color;
-  maxTicks: number;
 
   meta: string[];
 };
@@ -57,7 +77,7 @@ type DiagramOptionType = {
 class DiagramBase {
   public tickCallback!: () => void;
 
-  private options: DiagramOptionType;
+  private options: Omit<DiagramOptionType, keyof InternalDiagramOptionType> & InternalDiagramOptionType;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private readonly setDistance: (cola: any) => number;
   private getLinkWidth!: LinkWidthFunction;
@@ -76,23 +96,27 @@ class DiagramBase {
 
   constructor(container: string, urlOrData: string | InetHengeDataType, options: DiagramOptionType) {
     options ||= {} as DiagramOptionType;
-    this.options = Object.assign({}, options);
-    this.options.selector = container;
-    this.options.urlOrData = urlOrData;
-    this.options.groupPattern = options.pop;
-    this.options.width = options.width || 960;
-    this.options.height = options.height || 600;
-    this.options.positionHint = options.positionHint || {};
-    this.options.positionConstraints = options.positionConstraints || [];
+    this.options = {
+      ...options,
+      width: options.width || 960,
+      height: options.height || 600,
+      nodeWidth: options.nodeWidth || 60,
+      nodeHeight: options.nodeHeight || 40,
+      nodeMargin: options.nodeMargin || 0,
+      initialTicks: options.initialTicks || 0,
+      ticks: options.ticks || 1000,
+      positionCache: options.positionCache ?? true,
+      positionHint: options.positionHint || {},
+      positionConstraints: options.positionConstraints || [],
+      bundle: options.bundle ?? false,
+      color: options.color || d3.scale.category20(),
 
-    this.options.color = options.color || d3.scale.category20();
-    this.options.initialTicks = options.initialTicks || 0;
-    this.options.maxTicks = options.ticks || 1000;
-    // true or 'fixed' (experimental) affects behavior
-    this.options.positionCache = options.positionCache ?? true;
-    // this is an experimental option
-    this.options.bundle = options.bundle ?? false;
-    this.options.tooltip = options.tooltip;
+      // internal options
+      selector: container,
+      urlOrData,
+      groupPattern: options.pop,
+      meta: [],
+    };
 
     this.setDistance = this.linkDistance(options.distance || 150);
     NodeTooltip.setHref(options.href);
@@ -357,7 +381,7 @@ class DiagramBase {
     this.cola.on("tick", this.tickCallback);
   }
 
-  private ticksForward(count = this.options.maxTicks) {
+  private ticksForward(count = this.options.ticks) {
     for (let i = 0; i < count; i++) {
       this.cola.tick();
     }

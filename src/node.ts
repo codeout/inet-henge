@@ -52,8 +52,8 @@ class NodeBase {
     // the margin enlarges the box for the layout, and keeps the drawn rect at the same size
     const margin = options.margin;
     this.margin = typeof margin === "number" ? { x: margin, y: margin } : { x: margin?.x || 0, y: margin?.y || 0 };
-    this.width = (options.width || 60) + 2 * this.margin.x;
-    this.height = (options.height || 40) + 2 * this.margin.y;
+    this.width = options.width + 2 * this.margin.x;
+    this.height = options.height + 2 * this.margin.y;
     this.padding = 3;
     this.tspanOffset = "1.1em";
 
