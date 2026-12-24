@@ -77,8 +77,8 @@ class NodeBase {
   }
 
   private yForText() {
-    // svg ignores padding for some reason
-    return this.height / 2;
+    // put the baseline 3px below the center of the rect
+    return this.nodeHeight() / 2 + 3;
   }
 
   static idByName(name: string) {
