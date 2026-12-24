@@ -311,11 +311,13 @@ If you increase `initialTicks`, inet-henge calculates faster in exchange for net
 
 ### Position Cache
 
-inet-henge caches a calculated position of nodes, groups, and links for the next rendering. If you load the same JSON data, the cache will be used as a position hint. You can disable this behavior with `positionCache` option.
+inet-henge caches a calculated position of nodes, groups, and links for the next rendering. If you load the same JSON data with the same layout options, inet-henge places the elements at the cached positions and skips the calculation. The layout options are `size`, `nodeSize`, `nodeMargin`, `groupPadding`, `initialTicks`, `ticks`, `distance`, `positionHint` and `positionConstraints`. For the callbacks and a `distance` function, inet-henge compares what they return for the data. When one of them changes, inet-henge calculates the layout again and replaces the cache. You can disable this behavior with `positionCache` option.
 
 ```javascript
 const diagram = new Diagram("#diagram", "data.json", { positionCache: false });
 ```
+
+With `positionCache: true`, inet-henge saves only the calculated layout. To save positions after dragging, see [Save positions after dragging nodes](#save-positions-after-dragging-nodes).
 
 ### SVG viewport size
 
@@ -365,7 +367,7 @@ You can save positions of all nodes in browser even after dragging them by setti
 
 ### Position hinting
 
-You can provide the coordinates of nodes as position hints to place them where you want. inet-henge calculates the layout by considering them. It always refers to position cache over hint when there is a cache.
+You can provide the coordinates of nodes as position hints to place them where you want. inet-henge calculates the layout by considering them. It refers to position cache over hint when there is a cache for the same hints.
 
 :bulb: They are "hints". Nodes won't be strictly placed there.
 

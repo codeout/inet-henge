@@ -9,7 +9,7 @@ import type { InetHengeDataType } from "./types/inet-henge";
 export type GroupPosition = { x: number; y: number; width: number; height: number };
 export type NodePosition = { x: number; y: number };
 export type LinkPosition = { x1: number; y1: number; x2: number; y2: number };
-type ExtendedInetHengeDataType = InetHengeDataType & { pop: string };
+type ExtendedInetHengeDataType = InetHengeDataType & { pop: string; layoutInputs?: Record<string, unknown> };
 type CacheDataType = {
   md5: string;
   group: GroupPosition[];
@@ -26,6 +26,7 @@ export class PositionCache {
   constructor(
     public data: InetHengeDataType,
     public pop?: RegExp,
+    public layoutInputs?: Record<string, unknown>,
     md5?: string,
   ) {
     // properties below can be undefined
@@ -63,6 +64,7 @@ export class PositionCache {
     if (data.pop === "undefined") {
       data.pop = "null"; // unify undefined with null
     }
+    data.layoutInputs = this.layoutInputs;
 
     if (data.nodes) {
       for (const i of data.nodes) {
@@ -138,18 +140,18 @@ export class PositionCache {
     return this.cachedMd5 === this.md5(data as ExtendedInetHengeDataType, pop);
   }
 
-  static load(data: InetHengeDataType, pop: RegExp | undefined) {
+  static load(data: InetHengeDataType, pop: RegExp | undefined, layoutInputs: Record<string, unknown>) {
     const cache = this.get();
     if (!cache) {
       return;
     }
 
-    const position = new PositionCache(data, pop, cache.md5);
+    const position = new PositionCache(data, pop, layoutInputs, cache.md5);
     if (!position.match(data, pop)) {
       return;
     }
 
-    // if data and pop match saved md5
+    // if data, pop and layout inputs match saved md5
     position.group = cache.group;
     position.node = cache.node;
     position.link = cache.link;

@@ -269,25 +269,25 @@ class DiagramBase {
       // without path calculation
       this.configureTick(group, node, link);
 
-      this.positionCache = PositionCache.load(data, this.options.groupPattern);
+      const nodeCallback = this.options.positionHint.nodeCallback;
+      const positionHint = nodeCallback && node.data().map((d) => nodeCallback(d));
+      const layoutInputs = this.layoutInputs(links, positionHint);
+
+      this.positionCache = PositionCache.load(data, this.options.groupPattern, layoutInputs);
       if (this.options.positionCache && this.positionCache?.fits(group, node, link)) {
-        // evaluate only when positionCache: true or 'fixed', and when the stored position cache matches a pair of given
-        // data and pop, and when it holds a position for every rendered element
+        // evaluate only when positionCache: true or 'fixed', and when the stored position cache matches a set of given
+        // data, pop and layout inputs, and when it holds a position for every rendered element
         Group.setPosition(group, this.positionCache.group);
         Node.setPosition(node, this.positionCache.node);
         Link.setPosition(link, this.positionCache.link);
       } else {
-        const nodeCallback = this.options.positionHint.nodeCallback;
-        if (nodeCallback) {
-          Node.setPosition(
-            node,
-            node.data().map((d) => nodeCallback(d)),
-          );
+        if (positionHint) {
+          Node.setPosition(node, positionHint);
           this.cola.start(); // update internal positions of objects before ticks forward
         }
 
         this.ticksForward();
-        this.positionCache = new PositionCache(data, this.options.groupPattern);
+        this.positionCache = new PositionCache(data, this.options.groupPattern, layoutInputs);
         this.savePosition(group, node, link);
       }
 
@@ -440,6 +440,21 @@ class DiagramBase {
 
   private savePosition(group: d3.Selection<Group>, node: d3.Selection<Node>, link: d3.Selection<Link>) {
     this.positionCache?.save(group, node, link);
+  }
+
+  // Options and their results that change the calculated positions. The position cache misses when one of them changes.
+  private layoutInputs(links: Link[], positionHint: NodePosition[] | undefined) {
+    return {
+      size: this.options.size,
+      nodeSize: this.options.nodeSize,
+      nodeMargin: this.options.nodeMargin,
+      groupPadding: this.options.groupPadding,
+      initialTicks: this.options.initialTicks,
+      ticks: this.options.ticks,
+      positionHint,
+      positionConstraints: this.cola.constraints(),
+      distance: links.map((l) => this.cola.getLinkLength(l)),
+    };
   }
 
   private applyConstraints(constraints: PositionConstraint[], nodes: Node[]) {
