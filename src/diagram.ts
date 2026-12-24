@@ -9,7 +9,7 @@ import { Group } from "./group";
 import type { LinkWidthFunction } from "./link";
 import { Link } from "./link";
 import { LinkTooltip } from "./link_tooltip";
-import type { NodeMargin, NodeOptions } from "./node";
+import type { NodeOptions } from "./node";
 import { Node } from "./node";
 import { NodeTooltip } from "./node_tooltip";
 import type { PluginClass } from "./plugin";
@@ -17,6 +17,7 @@ import type { NodePosition } from "./position_cache";
 import { PositionCache } from "./position_cache";
 import type { Color, HrefFunction, InetHengeDataType } from "./types/inet-henge";
 import type { WebColaConstraint } from "./types/webcola";
+import { xy } from "./util";
 
 type PositionHint = {
   nodeCallback?: (node: Node) => NodePosition;
@@ -29,11 +30,9 @@ type PositionConstraint = {
 
 type DiagramOptionType = {
   // options publicly available
-  width?: number;
-  height?: number;
-  nodeWidth?: number;
-  nodeHeight?: number;
-  nodeMargin?: NodeMargin;
+  size?: number | { x?: number; y?: number };
+  nodeSize?: number | { x?: number; y?: number };
+  nodeMargin?: number | { x?: number; y?: number };
   groupPadding?: number;
   initialTicks?: number;
   ticks?: number;
@@ -48,24 +47,25 @@ type DiagramOptionType = {
   color?: Color;
 };
 
+type DeprecatedDiagramOptionType = {
+  // Options publicly available for backward compatibility. Diagram ignores them when size or nodeSize is given.
+  width?: number;
+  height?: number;
+  nodeWidth?: number;
+  nodeHeight?: number;
+};
+
 // public options with defaults applied
 type InternalDiagramOptionType = Required<
   Pick<
     DiagramOptionType,
-    | "width"
-    | "height"
-    | "nodeWidth"
-    | "nodeHeight"
-    | "nodeMargin"
-    | "initialTicks"
-    | "ticks"
-    | "positionCache"
-    | "positionHint"
-    | "positionConstraints"
-    | "bundle"
-    | "color"
+    "initialTicks" | "ticks" | "positionCache" | "positionHint" | "positionConstraints" | "bundle" | "color"
   >
 > & {
+  size: { x: number; y: number };
+  nodeSize: { x: number; y: number };
+  nodeMargin: { x: number; y: number };
+
   // internal options
   selector: string;
   urlOrData: string | InetHengeDataType;
@@ -94,15 +94,22 @@ class DiagramBase {
   private renderTimer?: ReturnType<typeof setTimeout>;
   private dataRequest?: d3.Xhr;
 
-  constructor(container: string, urlOrData: string | InetHengeDataType, options: DiagramOptionType) {
+  constructor(
+    container: string,
+    urlOrData: string | InetHengeDataType,
+    options: DiagramOptionType & DeprecatedDiagramOptionType,
+  ) {
     options ||= {} as DiagramOptionType;
+    const size = options.size === undefined ? { x: options.width, y: options.height } : xy(options.size);
+    const nodeSize =
+      options.nodeSize === undefined ? { x: options.nodeWidth, y: options.nodeHeight } : xy(options.nodeSize);
+    const nodeMargin = xy(options.nodeMargin);
+
     this.options = {
       ...options,
-      width: options.width || 960,
-      height: options.height || 600,
-      nodeWidth: options.nodeWidth || 60,
-      nodeHeight: options.nodeHeight || 40,
-      nodeMargin: options.nodeMargin || 0,
+      size: { x: size.x || 960, y: size.y || 600 },
+      nodeSize: { x: nodeSize.x || 60, y: nodeSize.y || 40 },
+      nodeMargin: { x: nodeMargin.x || 0, y: nodeMargin.y || 0 },
       initialTicks: options.initialTicks || 0,
       ticks: options.ticks || 1000,
       positionCache: options.positionCache ?? true,
@@ -154,7 +161,7 @@ class DiagramBase {
       .d3adaptor()
       .avoidOverlaps(true)
       .handleDisconnected(false)
-      .size([this.options.width, this.options.height]);
+      .size([this.options.size.x, this.options.size.y]);
   }
 
   initSvg() {
@@ -163,8 +170,8 @@ class DiagramBase {
     this.svgRoot = d3
       .select(this.options.selector)
       .append("svg")
-      .attr("width", this.options.width)
-      .attr("height", this.options.height);
+      .attr("width", this.options.size.x)
+      .attr("height", this.options.size.y);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const container: d3.Selection<any> = this.svgRoot
@@ -174,9 +181,9 @@ class DiagramBase {
 
     container
       .append("rect")
-      .attr("width", this.options.width * 10) // 10 is huge enough
-      .attr("height", this.options.height * 10)
-      .attr("transform", `translate(-${this.options.width * 5}, -${this.options.height * 5})`)
+      .attr("width", this.options.size.x * 10) // 10 is huge enough
+      .attr("height", this.options.size.y * 10)
+      .attr("transform", `translate(-${this.options.size.x * 5}, -${this.options.size.y * 5})`)
       .style("opacity", 0);
 
     return container;
@@ -188,8 +195,8 @@ class DiagramBase {
         ? data.nodes.map(
             (n, i) =>
               new Node(n, i, {
-                width: this.options.nodeWidth,
-                height: this.options.nodeHeight,
+                width: this.options.nodeSize.x,
+                height: this.options.nodeSize.y,
                 margin: this.options.nodeMargin,
                 metaKeys: this.options.meta,
                 color: this.options.color,
@@ -406,8 +413,8 @@ class DiagramBase {
   private displayLoadMessage() {
     this.indicator = this.svg
       .append("text")
-      .attr("x", this.options.width / 2)
-      .attr("y", this.options.height / 2)
+      .attr("x", this.options.size.x / 2)
+      .attr("y", this.options.size.y / 2)
       .attr("dy", ".35em")
       .style("text-anchor", "middle")
       .text("Simulating. Just a moment ...");

@@ -6,12 +6,10 @@ import type { NodePosition } from "./position_cache";
 import type { Color, NodeDataType } from "./types/inet-henge";
 import { classify } from "./util";
 
-export type NodeMargin = number | { x: number; y: number };
-
 export type NodeOptions = {
   width: number;
   height: number;
-  margin: NodeMargin;
+  margin: { x: number; y: number };
   metaKeys: string[];
   color: Color;
   tooltip: boolean;
@@ -50,8 +48,7 @@ class NodeBase {
     this.extraClass = data.class || "";
 
     // the margin enlarges the box for the layout, and keeps the drawn rect at the same size
-    const margin = options.margin;
-    this.margin = typeof margin === "number" ? { x: margin, y: margin } : { x: margin?.x || 0, y: margin?.y || 0 };
+    this.margin = options.margin;
     this.width = options.width + 2 * this.margin.x;
     this.height = options.height + 2 * this.margin.y;
     this.padding = 3;
