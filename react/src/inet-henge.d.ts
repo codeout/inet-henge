@@ -11,6 +11,7 @@ declare module "inet-henge" {
       options?: import("./InetHenge").DiagramOptions,
     );
     init(...meta: string[]): void;
+    attr(name: string, value: string): void;
     on(name: string, callback: () => void): void;
     destroy(): void;
   }
