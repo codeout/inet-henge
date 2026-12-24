@@ -10,7 +10,7 @@ export class LinkTooltip extends Tooltip {
 
   constructor(
     private link: Link,
-    eventType: string,
+    eventType: string | undefined,
   ) {
     super(eventType, { offsetX: 10 });
   }

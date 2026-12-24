@@ -8,7 +8,7 @@ export class NodeTooltip extends Tooltip {
 
   constructor(
     private node: Node,
-    eventType: string,
+    eventType: string | undefined,
   ) {
     super(eventType);
   }
