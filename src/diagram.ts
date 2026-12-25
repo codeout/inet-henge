@@ -26,6 +26,14 @@ type PositionHint = {
 type PositionConstraint = {
   axis: "x" | "y";
   nodesCallback: (nodes: Node[]) => Node[][];
+  ordered?: boolean;
+  gap?: number;
+};
+
+type OrderedGroup = {
+  axis: "x" | "y";
+  gap: number;
+  nodes: Node[];
 };
 
 type DiagramOptionType = {
@@ -45,6 +53,7 @@ type DiagramOptionType = {
   tooltip?: string;
   href?: HrefFunction;
   color?: Color;
+  fit?: boolean;
 };
 
 type DeprecatedDiagramOptionType = {
@@ -59,7 +68,7 @@ type DeprecatedDiagramOptionType = {
 type InternalDiagramOptionType = Required<
   Pick<
     DiagramOptionType,
-    "initialTicks" | "ticks" | "positionCache" | "positionHint" | "positionConstraints" | "bundle" | "color"
+    "initialTicks" | "ticks" | "positionCache" | "positionHint" | "positionConstraints" | "bundle" | "color" | "fit"
   >
 > & {
   size: { x: number; y: number };
@@ -117,6 +126,7 @@ class DiagramBase {
       positionConstraints: options.positionConstraints || [],
       bundle: options.bundle ?? false,
       color: options.color || d3.scale.category20(),
+      fit: options.fit ?? true,
 
       // internal options
       selector: container,
@@ -173,18 +183,15 @@ class DiagramBase {
       .attr("width", this.options.size.x)
       .attr("height", this.options.size.y);
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const container: d3.Selection<any> = this.svgRoot
-      .append("g")
-      .call(this.zoom.on("zoom", () => this.zoomCallback(container)))
-      .append("g");
+    const zoomLayer = this.svgRoot.append("g");
 
-    container
-      .append("rect")
-      .attr("width", this.options.size.x * 10) // 10 is huge enough
-      .attr("height", this.options.size.y * 10)
-      .attr("transform", `translate(-${this.options.size.x * 5}, -${this.options.size.y * 5})`)
-      .style("opacity", 0);
+    // The rect receives wheel and drag events on empty areas. It stays out of the container, which zoom and pan
+    // transform, and covers the whole svg at any position and scale.
+    zoomLayer.append("rect").attr("width", this.options.size.x).attr("height", this.options.size.y).style("opacity", 0);
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const container: d3.Selection<any> = zoomLayer.append("g");
+    zoomLayer.call(this.zoom.on("zoom", () => this.zoomCallback(container)));
 
     return container;
   }
@@ -222,7 +229,7 @@ class DiagramBase {
       const bundles = Bundle.divide(links);
 
       this.cola.nodes(nodes).links(links).groups(groups);
-      this.applyConstraints(this.options.positionConstraints, nodes);
+      const { orderedGroups } = this.applyConstraints(this.options.positionConstraints, nodes);
       this.setDistance(this.cola);
 
       // start to update Link.source and Link.target with Node object after initial layout iterations without any
@@ -283,6 +290,11 @@ class DiagramBase {
       } else {
         if (positionHint) {
           Node.setPosition(node, positionHint);
+        }
+        if (orderedGroups.length > 0) {
+          this.preorderGroups(orderedGroups);
+        }
+        if (positionHint || orderedGroups.length > 0) {
           this.cola.start(); // update internal positions of objects before ticks forward
         }
 
@@ -306,6 +318,11 @@ class DiagramBase {
 
       const nodeTooltip = NodeTooltip.render<NodeTooltip>(tooltipLayer, nodeTooltips);
       const linkTooltip = LinkTooltip.render<LinkTooltip>(tooltipLayer, linkTooltips);
+
+      // a transform given by attr() before the rendering wins over fit
+      if (this.options.fit && !this.svg.attr("transform")) {
+        this.fit();
+      }
 
       // this is an experimental option
       if (this.options.positionCache === "fixed") {
@@ -438,6 +455,29 @@ class DiagramBase {
     this.initialTranslate = transform.translate;
   }
 
+  // Center the diagram, and scale it down to show the whole diagram in the svg. A small diagram keeps its size.
+  private fit() {
+    const { x: width, y: height } = this.options.size;
+    const boxes = ["#groups", "#nodes"]
+      .map((selector) => (this.svg.select(selector).node() as SVGGElement).getBBox())
+      .filter((box) => box.width > 0 && box.height > 0);
+    if (boxes.length === 0) {
+      return;
+    }
+
+    const left = Math.min(...boxes.map((box) => box.x));
+    const top = Math.min(...boxes.map((box) => box.y));
+    const right = Math.max(...boxes.map((box) => box.x + box.width));
+    const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+
+    // never enlarge the diagram
+    const padding = 20;
+    const scale = Math.min(1, (width - 2 * padding) / (right - left), (height - 2 * padding) / (bottom - top));
+    const x = width / 2 - (scale * (left + right)) / 2;
+    const y = height / 2 - (scale * (top + bottom)) / 2;
+    this.attr("transform", `translate(${x}, ${y}) scale(${scale})`);
+  }
+
   private savePosition(group: d3.Selection<Group>, node: d3.Selection<Node>, link: d3.Selection<Link>) {
     this.positionCache?.save(group, node, link);
   }
@@ -457,20 +497,75 @@ class DiagramBase {
     };
   }
 
+  // Give the constraints to WebCola. orderedGroups holds the groups of constraints with ordered: true in their order.
   private applyConstraints(constraints: PositionConstraint[], nodes: Node[]) {
     const colaConstraints: WebColaConstraint[] = [];
+    const orderedGroups: OrderedGroup[] = [];
+    // the last ordered group on each axis
+    const last: { x?: OrderedGroup; y?: OrderedGroup } = {};
 
     for (const constraint of constraints) {
+      const { axis } = constraint;
+
       for (const ns of constraint.nodesCallback(nodes)) {
+        // webcola throws on an alignment without nodes
+        if (ns.length === 0) {
+          continue;
+        }
+
         colaConstraints.push({
           type: "alignment",
-          axis: constraint.axis,
+          axis,
           offsets: ns.map((n) => ({ node: n.id, offset: 0 })),
         });
+
+        if (!constraint.ordered) {
+          continue;
+        }
+
+        // Place this group after the previous ordered group on the same axis by a WebCola separation between the first
+        // nodes of the two groups. The WebCola alignment above keeps the other nodes of this group with the first node.
+        const gap =
+          (constraint.gap ?? 0) +
+          // node width or height
+          (this.options.nodeSize[axis] + 2 * this.options.nodeMargin[axis]);
+        const previous = last[axis];
+
+        if (previous) {
+          colaConstraints.push({
+            type: "separation",
+            axis,
+            left: previous.nodes[0].id,
+            right: ns[0].id,
+            gap,
+          });
+        }
+
+        last[axis] = { axis, gap, nodes: ns };
+        orderedGroups.push(last[axis]);
       }
     }
 
     this.cola.constraints(colaConstraints);
+    return { orderedGroups };
+  }
+
+  // Move each ordered group to start after the previous group on the same axis. WebCola keeps the order of overlapping
+  // nodes from their start positions, and does not satisfy a separation against that order.
+  private preorderGroups(groups: OrderedGroup[]) {
+    const end: { x?: number; y?: number } = {};
+
+    for (const { axis, gap, nodes } of groups) {
+      // topmost node of a group on axis "y", or leftmost node of a group on axis "x"
+      const start = Math.min(...nodes.map((n) => n[axis]));
+      const shift = Math.max(0, (end[axis] ?? -Infinity) + gap - start);
+
+      for (const n of nodes) {
+        n[axis] += shift;
+      }
+
+      end[axis] = Math.max(...nodes.map((n) => n[axis]));
+    }
   }
 
   private removeConstraints() {

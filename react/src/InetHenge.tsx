@@ -53,6 +53,8 @@ export type PositionHint = {
 export type PositionConstraint = {
   axis: "x" | "y";
   nodesCallback: (nodes: DiagramNode[]) => DiagramNode[][];
+  ordered?: boolean;
+  gap?: number;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -74,6 +76,7 @@ export type DiagramOptions = {
   pop?: RegExp;
   tooltip?: string;
   href?: HrefFunction;
+  fit?: boolean;
 
   // Kept for backward compatibility. Diagram ignores them when size or nodeSize is given.
   width?: number;
