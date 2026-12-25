@@ -173,18 +173,15 @@ class DiagramBase {
       .attr("width", this.options.size.x)
       .attr("height", this.options.size.y);
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const container: d3.Selection<any> = this.svgRoot
-      .append("g")
-      .call(this.zoom.on("zoom", () => this.zoomCallback(container)))
-      .append("g");
+    const zoomLayer = this.svgRoot.append("g");
 
-    container
-      .append("rect")
-      .attr("width", this.options.size.x * 10) // 10 is huge enough
-      .attr("height", this.options.size.y * 10)
-      .attr("transform", `translate(-${this.options.size.x * 5}, -${this.options.size.y * 5})`)
-      .style("opacity", 0);
+    // The rect receives wheel and drag events on empty areas. It stays out of the transformed group, and covers the
+    // whole svg at any position and scale.
+    zoomLayer.append("rect").attr("width", this.options.size.x).attr("height", this.options.size.y).style("opacity", 0);
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const container: d3.Selection<any> = zoomLayer.append("g");
+    zoomLayer.call(this.zoom.on("zoom", () => this.zoomCallback(container)));
 
     return container;
   }
