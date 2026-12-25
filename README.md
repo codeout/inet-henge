@@ -484,6 +484,14 @@ You can specify initial position and scale of diagram.
 </script>
 ```
 
+### Fit to the view
+
+After the layout, inet-henge centers the diagram in the svg. When the diagram is larger than the svg, inet-henge scales it down to show the whole diagram with 20px padding. It never enlarges a small diagram. Zooming and panning start from the fitted view. A transform given by `diagram.attr("transform", ...)` right after `diagram.init()` wins over `fit`. `fit` works with the position cache as well, and does not change the cached positions. Set `fit: false` to show the diagram at the calculated positions without centering or scaling it.
+
+```js
+const diagram = new Diagram("#diagram", "index.json", { fit: false });
+```
+
 ## Experimental Features
 
 :warning: Those features may work, but still under development. The behavior might be changed :warning:
