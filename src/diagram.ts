@@ -53,6 +53,7 @@ type DiagramOptionType = {
   tooltip?: string;
   href?: HrefFunction;
   color?: Color;
+  fit?: boolean;
 };
 
 type DeprecatedDiagramOptionType = {
@@ -67,7 +68,7 @@ type DeprecatedDiagramOptionType = {
 type InternalDiagramOptionType = Required<
   Pick<
     DiagramOptionType,
-    "initialTicks" | "ticks" | "positionCache" | "positionHint" | "positionConstraints" | "bundle" | "color"
+    "initialTicks" | "ticks" | "positionCache" | "positionHint" | "positionConstraints" | "bundle" | "color" | "fit"
   >
 > & {
   size: { x: number; y: number };
@@ -125,6 +126,7 @@ class DiagramBase {
       positionConstraints: options.positionConstraints || [],
       bundle: options.bundle ?? false,
       color: options.color || d3.scale.category20(),
+      fit: options.fit ?? true,
 
       // internal options
       selector: container,
@@ -317,6 +319,11 @@ class DiagramBase {
       const nodeTooltip = NodeTooltip.render<NodeTooltip>(tooltipLayer, nodeTooltips);
       const linkTooltip = LinkTooltip.render<LinkTooltip>(tooltipLayer, linkTooltips);
 
+      // a transform given by attr() before the rendering wins over fit
+      if (this.options.fit && !this.svg.attr("transform")) {
+        this.fit();
+      }
+
       // this is an experimental option
       if (this.options.positionCache === "fixed") {
         this.cola.on("end", () => {
@@ -446,6 +453,29 @@ class DiagramBase {
     const transform = d3.transform(this.svg.attr("transform")); // FIXME: this is valid only for d3.js v3
     this.initialScale = transform.scale[0]; // assuming ky = kx
     this.initialTranslate = transform.translate;
+  }
+
+  // Center the diagram, and scale it down to show the whole diagram in the svg. A small diagram keeps its size.
+  private fit() {
+    const { x: width, y: height } = this.options.size;
+    const boxes = ["#groups", "#nodes"]
+      .map((selector) => (this.svg.select(selector).node() as SVGGElement).getBBox())
+      .filter((box) => box.width > 0 && box.height > 0);
+    if (boxes.length === 0) {
+      return;
+    }
+
+    const left = Math.min(...boxes.map((box) => box.x));
+    const top = Math.min(...boxes.map((box) => box.y));
+    const right = Math.max(...boxes.map((box) => box.x + box.width));
+    const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+
+    // never enlarge the diagram
+    const padding = 20;
+    const scale = Math.min(1, (width - 2 * padding) / (right - left), (height - 2 * padding) / (bottom - top));
+    const x = width / 2 - (scale * (left + right)) / 2;
+    const y = height / 2 - (scale * (top + bottom)) / 2;
+    this.attr("transform", `translate(${x}, ${y}) scale(${scale})`);
   }
 
   private savePosition(group: d3.Selection<Group>, node: d3.Selection<Node>, link: d3.Selection<Link>) {
