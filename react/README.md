@@ -38,26 +38,26 @@ as `y` in `{ x: 800 }`, takes the default of inet-henge, not the size of the con
 
 ## Props
 
-| Prop                   | Type                         | Description                                                |
-| ---------------------- | ---------------------------- | ---------------------------------------------------------- |
-| `data`                 | `string \| { nodes, links }` | URL to fetch, or the data itself                           |
-| `meta`                 | `string[]`                   | Metadata keys to render as labels                          |
-| `transform`            | `string`                     | Initial position and scale, such as `"scale(0.5)"`         |
-| `size`                 | `number \| { x, y }`         | Diagram size in px, measured from the container if omitted |
-| `nodeSize`             | `number \| { x, y }`         | Node size in px                                            |
-| `nodeMargin`           | `number \| { x, y }`         | Space around each node in px                               |
-| `groupPadding`         | `number`                     | Padding around groups                                      |
-| `initialTicks` `ticks` | `number`                     | Layout iterations                                          |
-| `positionCache`        | `boolean \| "fixed"`         | Remember node positions in localStorage                    |
-| `positionHint`         | `{ nodeCallback }`           | Initial position of each node                              |
-| `positionConstraints`  | `{ axis, nodesCallback }[]`  | Alignment constraints                                      |
-| `distance`             | `number \| (cola) => number` | Link distance                                              |
-| `bundle`               | `boolean`                    | Draw tie marks over bundled links                          |
-| `pop`                  | `RegExp`                     | Group nodes by the matched part of their name              |
-| `tooltip`              | `"click" \| "hover"`         | What opens a tooltip                                       |
-| `href`                 | `(object, type) => string`   | Link target of a tooltip                                   |
-| `onRendered`           | `() => void`                 | Called once the diagram is drawn                           |
-| `className` `style`    |                              | Applied to the container                                   |
+| Prop                   | Type                                      | Description                                                |
+| ---------------------- | ----------------------------------------- | ---------------------------------------------------------- |
+| `data`                 | `string \| { nodes, links }`              | URL to fetch, or the data itself                           |
+| `meta`                 | `string[]`                                | Metadata keys to render as labels                          |
+| `transform`            | `string`                                  | Initial position and scale, such as `"scale(0.5)"`         |
+| `size`                 | `number \| { x, y }`                      | Diagram size in px, measured from the container if omitted |
+| `nodeSize`             | `number \| { x, y }`                      | Node size in px                                            |
+| `nodeMargin`           | `number \| { x, y }`                      | Space around each node in px                               |
+| `groupPadding`         | `number`                                  | Padding around node groups                                 |
+| `initialTicks` `ticks` | `number`                                  | Layout iterations                                          |
+| `positionCache`        | `boolean \| "fixed"`                      | Remember node positions in localStorage                    |
+| `positionHint`         | `{ nodeCallback }`                        | Initial position of each node                              |
+| `positionConstraints`  | `{ axis, nodesCallback, ordered, gap }[]` | Alignment and order of groups                              |
+| `distance`             | `number \| (cola) => number`              | Link distance                                              |
+| `bundle`               | `boolean`                                 | Draw tie marks over bundled links                          |
+| `pop`                  | `RegExp`                                  | Group nodes by the matched part of their name              |
+| `tooltip`              | `"click" \| "hover"`                      | What opens a tooltip                                       |
+| `href`                 | `(object, type) => string`                | Link target of a tooltip                                   |
+| `onRendered`           | `() => void`                              | Called once the diagram is drawn                           |
+| `className` `style`    |                                           | Applied to the container                                   |
 
 Every prop but `transform`, `onRendered`, `className` and `style` goes to the `Diagram` constructor.
 [The inet-henge README](https://github.com/codeout/inet-henge#usage) describes what each one does.
