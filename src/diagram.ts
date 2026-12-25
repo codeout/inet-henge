@@ -26,6 +26,14 @@ type PositionHint = {
 type PositionConstraint = {
   axis: "x" | "y";
   nodesCallback: (nodes: Node[]) => Node[][];
+  ordered?: boolean;
+  gap?: number;
+};
+
+type OrderedGroup = {
+  axis: "x" | "y";
+  gap: number;
+  nodes: Node[];
 };
 
 type DiagramOptionType = {
@@ -219,7 +227,7 @@ class DiagramBase {
       const bundles = Bundle.divide(links);
 
       this.cola.nodes(nodes).links(links).groups(groups);
-      this.applyConstraints(this.options.positionConstraints, nodes);
+      const { orderedGroups } = this.applyConstraints(this.options.positionConstraints, nodes);
       this.setDistance(this.cola);
 
       // start to update Link.source and Link.target with Node object after initial layout iterations without any
@@ -280,6 +288,11 @@ class DiagramBase {
       } else {
         if (positionHint) {
           Node.setPosition(node, positionHint);
+        }
+        if (orderedGroups.length > 0) {
+          this.preorderGroups(orderedGroups);
+        }
+        if (positionHint || orderedGroups.length > 0) {
           this.cola.start(); // update internal positions of objects before ticks forward
         }
 
@@ -454,10 +467,16 @@ class DiagramBase {
     };
   }
 
+  // Give the constraints to WebCola. orderedGroups holds the groups of constraints with ordered: true in their order.
   private applyConstraints(constraints: PositionConstraint[], nodes: Node[]) {
     const colaConstraints: WebColaConstraint[] = [];
+    const orderedGroups: OrderedGroup[] = [];
+    // the last ordered group on each axis
+    const last: { x?: OrderedGroup; y?: OrderedGroup } = {};
 
     for (const constraint of constraints) {
+      const { axis } = constraint;
+
       for (const ns of constraint.nodesCallback(nodes)) {
         // webcola throws on an alignment without nodes
         if (ns.length === 0) {
@@ -466,13 +485,57 @@ class DiagramBase {
 
         colaConstraints.push({
           type: "alignment",
-          axis: constraint.axis,
+          axis,
           offsets: ns.map((n) => ({ node: n.id, offset: 0 })),
         });
+
+        if (!constraint.ordered) {
+          continue;
+        }
+
+        // Place this group after the previous ordered group on the same axis by a WebCola separation between the first
+        // nodes of the two groups. The WebCola alignment above keeps the other nodes of this group with the first node.
+        const gap =
+          (constraint.gap ?? 0) +
+          // node width or height
+          (this.options.nodeSize[axis] + 2 * this.options.nodeMargin[axis]);
+        const previous = last[axis];
+
+        if (previous) {
+          colaConstraints.push({
+            type: "separation",
+            axis,
+            left: previous.nodes[0].id,
+            right: ns[0].id,
+            gap,
+          });
+        }
+
+        last[axis] = { axis, gap, nodes: ns };
+        orderedGroups.push(last[axis]);
       }
     }
 
     this.cola.constraints(colaConstraints);
+    return { orderedGroups };
+  }
+
+  // Move each ordered group to start after the previous group on the same axis. WebCola keeps the order of overlapping
+  // nodes from their start positions, and does not satisfy a separation against that order.
+  private preorderGroups(groups: OrderedGroup[]) {
+    const end: { x?: number; y?: number } = {};
+
+    for (const { axis, gap, nodes } of groups) {
+      // topmost node of a group on axis "y", or leftmost node of a group on axis "x"
+      const start = Math.min(...nodes.map((n) => n[axis]));
+      const shift = Math.max(0, (end[axis] ?? -Infinity) + gap - start);
+
+      for (const n of nodes) {
+        n[axis] += shift;
+      }
+
+      end[axis] = Math.max(...nodes.map((n) => n[axis]));
+    }
   }
 
   private removeConstraints() {
