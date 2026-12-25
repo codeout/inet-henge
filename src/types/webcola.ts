@@ -5,8 +5,16 @@ type NodeOffset = {
   offset: number;
 };
 
-export type WebColaConstraint = {
-  type: "alignment";
-  axis: "x" | "y";
-  offsets: NodeOffset[];
-};
+export type WebColaConstraint =
+  | {
+      type: "alignment";
+      axis: "x" | "y";
+      offsets: NodeOffset[];
+    }
+  | {
+      type: "separation";
+      axis: "x" | "y";
+      left: number;
+      right: number;
+      gap: number;
+    };
