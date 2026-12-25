@@ -484,6 +484,14 @@ You can specify initial position and scale of diagram.
 </script>
 ```
 
+### Fit to the view
+
+After the layout, inet-henge centers the diagram in the svg. When the diagram is larger than the svg, inet-henge scales it down to show the whole diagram with 20px padding. It never enlarges a small diagram. Zooming and panning start from the fitted view. A transform given by `diagram.attr("transform", ...)` right after `diagram.init()` wins over `fit`. `fit` works with the position cache as well, and does not change the cached positions. Set `fit: false` to show the diagram at the calculated positions without centering or scaling it.
+
+```js
+const diagram = new Diagram("#diagram", "index.json", { fit: false });
+```
+
 ## Experimental Features
 
 :warning: Those features may work, but still under development. The behavior might be changed :warning:
@@ -529,6 +537,30 @@ Here is [an example](https://codeout.github.io/inet-henge/clos.html).
 - Use `nodesCallback` option to create node groups.
   - The Node object is passed as an argument.
   - Individual constraints will be applied to each group.
+  - An empty group is ignored.
+
+#### Order of groups
+
+Set `ordered: true` to place the groups along the axis in the order they appear: from top to bottom with `axis: "y"`, and from left to right with `axis: "x"`. In the example above, `axis: "y"` with `ordered: true` places spines above leaves, and leaves above servers, even without position hints.
+
+```js
+positionConstraints: [{
+  axis: "y",
+  ordered: true,
+  gap: 80,
+  nodesCallback: (nodes) => [
+    nodes.filter((n) => /^spine/.test(n.name)),
+    nodes.filter((n) => /^leaf/.test(n.name)),
+    nodes.filter((n) => /^server/.test(n.name)),
+  ],
+}]
+```
+
+- The order covers every group of the constraints with `ordered: true` and the same `axis`: the groups of the first constraint come first, in the order `nodesCallback` returns them, then the groups of the next constraint, and so on. One constraint per group works as well as one constraint with all groups.
+- To place the groups from bottom to top or from right to left, return them in the reverse order from `nodesCallback`.
+- `gap` is the minimum space (px) between a group and the previous group, measured between the layout boxes of their nodes. A layout box is the node size plus `nodeMargin` on each side. inet-henge uses `gap` only with `ordered: true`. It defaults to `0`, which makes the layout boxes of neighbouring groups touch without overlapping. In the example above, the layout boxes of spines and leaves, and of leaves and servers, are at least 80px apart. The distance can be larger than `gap`, for example when links or [node groups](#Node-Group) need more space.
+- Keep a node in one ordered group per axis. A node in two ordered groups pulls both groups to the same position, and the order between them is not kept.
+- inet-henge applies constraints only while it calculates the layout. Dragging a node afterwards does not keep the order.
 
 You may want to define [Position hinting](#position-hinting) besides constraints.
 Please note that hint is just a hint and nodes won't be strictly placed there, while constraint is always satisfied.
