@@ -76,6 +76,7 @@ export type DiagramOptions = {
   pop?: RegExp;
   tooltip?: string;
   href?: HrefFunction;
+  fit?: boolean;
 
   // Kept for backward compatibility. Diagram ignores them when size or nodeSize is given.
   width?: number;
