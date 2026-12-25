@@ -56,6 +56,7 @@ as `y` in `{ x: 800 }`, takes the default of inet-henge, not the size of the con
 | `pop`                  | `RegExp`                                  | Group nodes by the matched part of their name              |
 | `tooltip`              | `"click" \| "hover"`                      | What opens a tooltip                                       |
 | `href`                 | `(object, type) => string`                | Link target of a tooltip                                   |
+| `fit`                  | `boolean`                                 | Center and scale down to fit in the svg, `true` by default |
 | `onRendered`           | `() => void`                              | Called once the diagram is drawn                           |
 | `className` `style`    |                                           | Applied to the container                                   |
 
