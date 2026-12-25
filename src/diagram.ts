@@ -462,6 +462,11 @@ class DiagramBase {
 
     for (const constraint of constraints) {
       for (const ns of constraint.nodesCallback(nodes)) {
+        // webcola throws on an alignment without nodes
+        if (ns.length === 0) {
+          continue;
+        }
+
         colaConstraints.push({
           type: "alignment",
           axis: constraint.axis,

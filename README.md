@@ -529,6 +529,7 @@ Here is [an example](https://codeout.github.io/inet-henge/clos.html).
 - Use `nodesCallback` option to create node groups.
   - The Node object is passed as an argument.
   - Individual constraints will be applied to each group.
+  - An empty group is ignored.
 
 You may want to define [Position hinting](#position-hinting) besides constraints.
 Please note that hint is just a hint and nodes won't be strictly placed there, while constraint is always satisfied.
