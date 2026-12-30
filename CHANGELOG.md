@@ -1,3 +1,10 @@
+## [1.6.1] - 2026-12-30
+
+### Fixed
+
+- A node or group name with two or more spaces, such as `Tokyo Core East`, was split into several CSS classes on the node, group and link elements
+
+
 ## [1.6.0] - 2026-12-25
 
 ### Added
