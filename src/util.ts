@@ -1,5 +1,5 @@
 export function classify(string: string) {
-  return string.replace(" ", "-").toLowerCase();
+  return string.replace(/ /g, "-").toLowerCase();
 }
 
 export function xy(value?: number | { x?: number; y?: number }) {
