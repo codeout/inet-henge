@@ -1,5 +1,5 @@
 /*!
- * inet-henge  v1.6.0
+ * inet-henge  v1.6.1
  * @author Shintaro Kojima
  * @license MIT
  * Copyright (c) 2016-2026 Shintaro Kojima
@@ -2365,7 +2365,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   xy: () => (/* binding */ xy)
 /* harmony export */ });
 function classify(string) {
-    return string.replace(" ", "-").toLowerCase();
+    return string.replace(/ /g, "-").toLowerCase();
 }
 function xy(value) {
     return typeof value === "number" ? { x: value, y: value } : { x: value === null || value === void 0 ? void 0 : value.x, y: value === null || value === void 0 ? void 0 : value.y };

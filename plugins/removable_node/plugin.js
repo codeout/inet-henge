@@ -273,7 +273,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   xy: () => (/* binding */ xy)
 /* harmony export */ });
 function classify(string) {
-    return string.replace(" ", "-").toLowerCase();
+    return string.replace(/ /g, "-").toLowerCase();
 }
 function xy(value) {
     return typeof value === "number" ? { x: value, y: value } : { x: value === null || value === void 0 ? void 0 : value.x, y: value === null || value === void 0 ? void 0 : value.y };
