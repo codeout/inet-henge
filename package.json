@@ -42,6 +42,7 @@
     "build": "cd $INIT_CWD && npm run clean && npm run dev && npm run prod",
     "type-check": "npx tsc --project $INIT_CWD/tsconfig.json --noEmit",
     "check": "npm run lint && npm run type-check",
+    "test": "npx vitest run --root $INIT_CWD",
     "dev": "npx webpack --config $INIT_CWD/webpack.dev.mjs",
     "prod": "npx webpack --config $INIT_CWD/webpack.prod.mjs",
     "clean": "rm -rf $INIT_CWD/{inet-henge*.js*, plugin*.js*, dist}",
